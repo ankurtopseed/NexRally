@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { Image } from "expo-image";
 import { Camera, LogOut, Pencil, Save, UserRound } from "lucide-react-native";
+import QRCode from "react-native-qrcode-svg";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -12,7 +13,8 @@ import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
 import { useAuth } from "@/lib/auth";
 import { authedRequest } from "@/lib/api";
-import { usePlayer } from "@/lib/queries";
+import { useMyRegistrations, useMyTickets, usePlayer, usePlayerQr } from "@/lib/queries";
+import { MyRegistration, MyTicket } from "@/lib/registration";
 import { colors, radius } from "@/lib/theme";
 
 type ProfileDraft = {
@@ -24,15 +26,27 @@ type ProfileDraft = {
   mobile_number?: string;
 };
 
+type PasswordDraft = {
+  current: string;
+  next: string;
+  confirm: string;
+};
+
 export default function ProfileScreen() {
   const { status, signOut } = useAuth();
   const queryClient = useQueryClient();
   const query = usePlayer(status === "signedIn");
+  const playerQrQuery = usePlayerQr(status === "signedIn" && query.data?.is_verified === true);
+  const registrationsQuery = useMyRegistrations(status === "signedIn");
+  const ticketsQuery = useMyTickets(status === "signedIn");
   const player = query.data;
   const [editing, setEditing] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [draft, setDraft] = useState<ProfileDraft>({});
+  const [passwordDraft, setPasswordDraft] = useState<PasswordDraft>({ current: "", next: "", confirm: "" });
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (player) {
@@ -92,6 +106,33 @@ export default function ProfileScreen() {
       await queryClient.invalidateQueries({ queryKey: ["player", "me"] });
     },
   });
+  const rotateQrMutation = useMutation({
+    mutationFn: () => authedRequest<{ code: string }>("/api/players/me/qr/rotate", { method: "POST" }),
+    onSuccess: async (qr) => {
+      queryClient.setQueryData(["player-qr"], qr);
+    },
+  });
+  const passwordMutation = useMutation({
+    mutationFn: () => {
+      if (passwordDraft.next.length < 3 || passwordDraft.next.length > 128) {
+        throw new Error("Use a new password between 3 and 128 characters.");
+      }
+      if (passwordDraft.next !== passwordDraft.confirm) throw new Error("New passwords do not match.");
+      return authedRequest("/api/auth/password", {
+        method: "PUT",
+        body: JSON.stringify({ current_password: passwordDraft.current, new_password: passwordDraft.next }),
+      });
+    },
+    onSuccess: () => {
+      setPasswordDraft({ current: "", next: "", confirm: "" });
+      setPasswordError(null);
+      setPasswordMessage("Password changed successfully.");
+    },
+    onError: (error) => {
+      setPasswordMessage(null);
+      setPasswordError(error instanceof Error ? error.message : "Unable to change your password.");
+    },
+  });
 
   const selectPhoto = async (source: "camera" | "library") => {
     setMessage(null);
@@ -121,6 +162,17 @@ export default function ProfileScreen() {
     { text: "Choose from library", onPress: () => { void selectPhoto("library"); } },
     { text: "Cancel", style: "cancel" },
   ]);
+  const confirmQrRotation = () => {
+    const rotate = () => rotateQrMutation.mutate();
+    if (Platform.OS === "web") {
+      if (globalThis.confirm("Replace your player QR? The current code will stop working.")) rotate();
+      return;
+    }
+    Alert.alert("Replace player QR?", "The current code will stop working immediately.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Replace", style: "destructive", onPress: rotate },
+    ]);
+  };
   const doSignOut = () => {
     void signOut().catch((reason: unknown) => {
       const message = reason instanceof Error ? reason.message : "Please try again.";
@@ -191,7 +243,7 @@ export default function ProfileScreen() {
               {editing ? (
                 <Panel style={styles.details}>
                   <Text style={styles.sectionTitle}>EDIT PLAYER DETAILS</Text>
-                  {(["first_name", "last_name", "mobile_number", "organization", "city", "state"] as const).map((field) => (
+                  {(["first_name", "last_name", "mobile_number", "city", "state"] as const).map((field) => (
                     <View key={field} style={styles.field}>
                       <Text style={styles.fieldLabel}>{field.replace("_", " ").toUpperCase()}</Text>
                       <TextInput
@@ -204,6 +256,10 @@ export default function ProfileScreen() {
                       />
                     </View>
                   ))}
+                  <View style={styles.field}>
+                    <Text style={styles.fieldLabel}>ORGANISATION MEMBERSHIP</Text>
+                    <Text style={styles.muted}>{player.organization || "No primary organisation"} · Manage memberships from Organisations.</Text>
+                  </View>
                   {saveMutation.error ? <Text style={styles.error}>{saveMutation.error.message}</Text> : null}
                   <ActionButton title="SAVE CHANGES" onPress={() => saveMutation.mutate(draft)} loading={saveMutation.isPending} />
                 </Panel>
@@ -217,6 +273,77 @@ export default function ProfileScreen() {
               )}
             </>
           ) : <Panel><StateMessage title="Profile details not found" detail="Sign in again or contact the league administrator." /></Panel>}
+      {status === "signedIn" ? (
+        <>
+          <Panel style={styles.activity}>
+            <Text style={styles.sectionTitle}>CHANGE PASSWORD</Text>
+            <TextInput
+              value={passwordDraft.current}
+              onChangeText={(current) => { setPasswordDraft((draftValue) => ({ ...draftValue, current })); setPasswordError(null); }}
+              secureTextEntry
+              autoComplete="current-password"
+              maxLength={128}
+              style={styles.input}
+              placeholder="Current password"
+              placeholderTextColor="#71869B"
+              accessibilityLabel="Current password"
+            />
+            <TextInput
+              value={passwordDraft.next}
+              onChangeText={(next) => { setPasswordDraft((draftValue) => ({ ...draftValue, next })); setPasswordError(null); }}
+              secureTextEntry
+              autoComplete="new-password"
+              maxLength={128}
+              style={styles.input}
+              placeholder="New password"
+              placeholderTextColor="#71869B"
+              accessibilityLabel="New password"
+            />
+            <TextInput
+              value={passwordDraft.confirm}
+              onChangeText={(confirm) => { setPasswordDraft((draftValue) => ({ ...draftValue, confirm })); setPasswordError(null); }}
+              secureTextEntry
+              autoComplete="new-password"
+              maxLength={128}
+              style={styles.input}
+              placeholder="Confirm new password"
+              placeholderTextColor="#71869B"
+              accessibilityLabel="Confirm new password"
+            />
+            {passwordError ? <Text accessibilityRole="alert" style={styles.error}>{passwordError}</Text> : null}
+            {passwordMessage ? <Text accessibilityRole="status" style={styles.success}>{passwordMessage}</Text> : null}
+            <ActionButton title="UPDATE PASSWORD" onPress={() => passwordMutation.mutate()} loading={passwordMutation.isPending} />
+          </Panel>
+          {player?.is_verified ? (
+            <Panel style={styles.activity}>
+              <Text style={styles.sectionTitle}>PLAYER ID QR</Text>
+              <Text style={styles.muted}>Show this code to league staff when asked to identify your player profile.</Text>
+              {playerQrQuery.isLoading ? <Text style={styles.muted}>Loading your secure QR…</Text> :
+                playerQrQuery.isError ? <StateMessage title="Player QR unavailable" detail={playerQrQuery.error.message} onRetry={() => void playerQrQuery.refetch()} /> :
+                  playerQrQuery.data ? <View style={styles.playerQr}>
+                    <View style={styles.qrCode}><QRCode value={playerQrQuery.data.code} size={160} /></View>
+                    <ActionButton title="REPLACE QR" onPress={confirmQrRotation} loading={rotateQrMutation.isPending} />
+                    {rotateQrMutation.error ? <Text accessibilityRole="alert" style={styles.error}>{rotateQrMutation.error.message}</Text> : null}
+                  </View> : null}
+            </Panel>
+          ) : null}
+          <Panel style={styles.activity}>
+            <Text style={styles.sectionTitle}>MY TOURNAMENTS</Text>
+            {registrationsQuery.isLoading ? <Text style={styles.muted}>Loading registrations…</Text> :
+              registrationsQuery.isError ? <StateMessage title="Registrations unavailable" detail={registrationsQuery.error.message} onRetry={() => void registrationsQuery.refetch()} /> :
+                registrationsQuery.data?.length ? registrationsQuery.data.map((registration) => (
+                  <RegistrationRow key={registration.id} registration={registration} />
+                )) : <Text style={styles.muted}>Confirmed tournament registrations will appear here.</Text>}
+          </Panel>
+          <Panel style={styles.activity}>
+            <Text style={styles.sectionTitle}>TICKETS & FOOD COUPONS</Text>
+            {ticketsQuery.isLoading ? <Text style={styles.muted}>Loading tickets…</Text> :
+              ticketsQuery.isError ? <StateMessage title="Tickets unavailable" detail={ticketsQuery.error.message} onRetry={() => void ticketsQuery.refetch()} /> :
+                ticketsQuery.data?.length ? ticketsQuery.data.map((ticket) => <TicketCard key={ticket.id} ticket={ticket} />) :
+                  <Text style={styles.muted}>Paid, confirmed attendee passes will appear here.</Text>}
+          </Panel>
+        </>
+      ) : null}
       {message ? <Text style={message.startsWith("Profile") ? styles.success : styles.error}>{message}</Text> : null}
       {uploadMutation.error ? <Text style={styles.error}>{uploadMutation.error.message}</Text> : null}
       <Pressable style={styles.signOut} onPress={confirmSignOut} accessibilityRole="button">
@@ -224,6 +351,46 @@ export default function ProfileScreen() {
         <Text style={styles.signOutText}>SIGN OUT</Text>
       </Pressable>
     </Screen>
+  );
+}
+
+function RegistrationRow({ registration }: { registration: MyRegistration }) {
+  const players = registration.members.map((member) =>
+    `${member.name}${member.is_you ? " (you)" : ""}${member.is_captain ? " · captain" : ""}`,
+  ).join(", ");
+  return (
+    <View style={styles.activityRow}>
+      <Text style={styles.activityTitle}>{registration.event_name}</Text>
+      <Text style={styles.muted}>{registration.category_name}{registration.team_name ? ` · ${registration.team_name}` : ""}</Text>
+      {players ? <Text style={styles.muted}>{players}</Text> : null}
+      {!registration.paid_by_you ? <Text style={styles.muted}>Paid by another team member</Text> : null}
+    </View>
+  );
+}
+
+function TicketCard({ ticket }: { ticket: MyTicket }) {
+  return (
+    <View style={styles.ticketCard}>
+      <Text style={styles.activityTitle}>{ticket.event_name}</Text>
+      <Text style={styles.muted}>{ticket.name}</Text>
+      <Text style={styles.ticketStatus}>
+        {ticket.checked_in ? "CHECKED IN" : "NOT CHECKED IN"}
+        {ticket.coupon_redeemed ? " · COUPON REDEEMED" : ""}
+      </Text>
+      <View style={styles.qrRow}>
+        <TicketCode label="ATTENDEE PASS" value={ticket.ticket_qr_code} />
+        {ticket.coupon_qr_code ? <TicketCode label="FOOD COUPON" value={ticket.coupon_qr_code} /> : null}
+      </View>
+    </View>
+  );
+}
+
+function TicketCode({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.qrCode}>
+      <QRCode value={value} size={132} />
+      <Text style={styles.qrLabel}>{label}</Text>
+    </View>
   );
 }
 
@@ -248,6 +415,15 @@ const styles = StyleSheet.create({
   email: { color: colors.textMuted, fontSize: 10 },
   editIcon: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   details: { paddingHorizontal: 16, paddingVertical: 16 },
+  activity: { marginTop: 12, paddingHorizontal: 16, paddingVertical: 16 },
+  activityRow: { paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 5 },
+  activityTitle: { color: colors.text, fontSize: 13, fontWeight: "800" },
+  ticketCard: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 7 },
+  ticketStatus: { color: colors.accent, fontSize: 9, fontWeight: "900", letterSpacing: 0.8 },
+  qrRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 14, marginTop: 8 },
+  qrCode: { alignItems: "center", gap: 7, backgroundColor: "#FFFFFF", padding: 10, borderRadius: 12 },
+  playerQr: { alignItems: "center", gap: 12, marginTop: 12 },
+  qrLabel: { color: "#10243A", fontSize: 9, fontWeight: "900", letterSpacing: 0.7 },
   sectionTitle: { color: colors.text, fontSize: 10, fontWeight: "900", letterSpacing: 1.4, marginBottom: 5 },
   detailRow: { minHeight: 49, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
   detailBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },

@@ -15,15 +15,31 @@ describe("deployed backend mappings", () => {
     }, origin)).toMatchObject({
       id: 7, email: "player@example.com", organization: "Club", profile_photo_url: `${origin}/uploads/photo.jpg`,
     });
-    expect(() => mapPlayer({ id: 1, email: "test@example.com", profile: null }, origin)).toThrow("player profile");
+    expect(mapPlayer({
+      id: 1, email: "test@example.com", role: "super_admin", is_verified: true, profile: null,
+    }, origin)).toMatchObject({
+      id: 1, role: "super_admin", is_verified: true, profile_photo_url: null,
+    });
   });
 
   it("maps event fields and categories", () => {
     expect(mapEvent({
       id: 1, name: "TTCL", description: null, venue: "Hall", city: "Indore",
-      starts_at: "2026-11-18T15:27:00Z", ends_at: null, status: "completed",
-      tournament_categories: [{ name: "Singles" }],
-    })).toMatchObject({ title: "TTCL", start_date: "2026-11-18T15:27:00Z", registration_status: "completed", event_categories: ["Singles"] });
+      starts_at: "2026-11-18T15:27:00Z", ends_at: null, season: "2026", status: "completed",
+      day_min_fees: { "1": 500 },
+      tournament_categories: [{
+        id: 2, name: "Singles", format: "knockout", team_size: null,
+        entry_fee: 300, day: 1, players_required: 1,
+      }],
+    })).toMatchObject({
+      title: "TTCL",
+      start_date: "2026-11-18T15:27:00Z",
+      season: "2026",
+      registration_status: "completed",
+      event_categories: ["Singles"],
+      categories: [{ id: 2, entry_fee: 300, players_required: 1 }],
+      day_min_fees: { "1": 500 },
+    });
   });
 
   it("maps rankings and flattens only gallery images", () => {

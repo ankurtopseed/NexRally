@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, ViewStyle } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { colors, radius } from "@/lib/theme";
 
 type Props = {
@@ -18,6 +19,7 @@ export function ActionButton({
   disabled = false,
   style,
 }: Props) {
+  const reduceMotion = useReducedMotion();
   return (
     <Pressable
       accessibilityRole="button"
@@ -29,7 +31,7 @@ export function ActionButton({
         variant === "secondary" && styles.secondary,
         variant === "quiet" && styles.quiet,
         (disabled || loading) && styles.disabled,
-        pressed && styles.pressed,
+        pressed && !reduceMotion && styles.pressed,
         style,
       ]}
     >

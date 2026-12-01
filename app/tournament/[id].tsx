@@ -1,15 +1,17 @@
-import { useLocalSearchParams } from "expo-router";
+import { Href, router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, CalendarDays, MapPin, Wallet } from "lucide-react-native";
+import { ArrowLeft, CalendarDays, MapPin, Trophy } from "lucide-react-native";
 import { Image } from "expo-image";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ActionButton } from "@/components/ActionButton";
 import { AppHeader } from "@/components/AppHeader";
 import { Eyebrow, PageHeading, Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
-import { fetchTournaments } from "@/lib/queries";
+import { fetchTournaments, useEventMatches } from "@/lib/queries";
 import { colors } from "@/lib/theme";
 import { goBackOrReplace } from "@/lib/navigation";
+import { useAuth } from "@/lib/auth";
 
 function dateLabel(date?: string | null) {
   if (!date) return "To be announced";
@@ -19,12 +21,14 @@ function dateLabel(date?: string | null) {
 
 export default function TournamentDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { status, player } = useAuth();
   const query = useQuery({
     queryKey: ["tournaments", id],
     queryFn: async () => (await fetchTournaments()).find((event) => String(event.id) === id),
     enabled: Boolean(id),
   });
   const item = query.data;
+  const matchesQuery = useEventMatches(id, Boolean(item));
   return (
     <Screen scroll contentStyle={styles.content}>
       <AppHeader />
@@ -40,13 +44,63 @@ export default function TournamentDetailsScreen() {
               <Panel style={styles.details}>
                 <Info icon={<CalendarDays size={16} color={colors.accent} />} label="EVENT DATES" value={`${dateLabel(item.start_date)}${item.end_date ? ` – ${dateLabel(item.end_date)}` : ""}`} />
                 <Info icon={<MapPin size={16} color={colors.accent} />} label="VENUE" value={item.venue || item.location || "To be announced"} />
-                <Info icon={<CalendarDays size={16} color={colors.accent} />} label="REGISTRATION DEADLINE" value={dateLabel(item.registration_deadline)} />
-                <Info icon={<Wallet size={16} color={colors.accent} />} label="REGISTRATION FEE" value={item.registration_fee != null ? String(item.registration_fee) : "To be announced"} last />
+                <Info icon={<CalendarDays size={16} color={colors.accent} />} label="EVENT STATUS" value={item.registration_status?.replaceAll("_", " ").toUpperCase() || "UNAVAILABLE"} last />
               </Panel>
-              {item.event_categories?.length ? <Panel style={styles.section}><Eyebrow>EVENT CATEGORIES</Eyebrow><Text style={styles.body}>{item.event_categories.join("  ·  ")}</Text></Panel> : null}
-              {item.eligibility ? <Panel style={styles.section}><Eyebrow>PLAYER ELIGIBILITY</Eyebrow><Text style={styles.body}>{item.eligibility}</Text></Panel> : null}
-              {item.rules ? <Panel style={styles.section}><Eyebrow>TOURNAMENT RULES</Eyebrow><Text style={styles.body}>{item.rules}</Text></Panel> : null}
-              <View style={styles.status}><Text style={styles.statusLabel}>EVENT STATUS</Text><Text style={styles.statusValue}>{item.registration_status?.replaceAll("_", " ").toUpperCase() || "CHECK WITH ORGANIZER"}</Text></View>
+              {item.categories?.length ? (
+                <Panel style={styles.section}>
+                  <Eyebrow>EVENT CATEGORIES</Eyebrow>
+                  {item.categories.map((category) => (
+                    <View key={category.id} style={styles.categoryRow}>
+                      <Text style={styles.categoryName}>{category.name}</Text>
+                      <Text style={styles.body}>{category.players_required > 1 ? `${category.players_required} players · ` : ""}{category.entry_fee ? `₹${category.entry_fee}` : "Free"} · Day {category.day}</Text>
+                    </View>
+                  ))}
+                  {Object.entries(item.day_min_fees ?? {}).map(([day, fee]) => (
+                    <Text key={day} style={styles.minimumNote}>Day {day} first-category minimum: ₹{fee}</Text>
+                  ))}
+                </Panel>
+              ) : null}
+              {item.categories?.some((category) => item.published_draws?.includes(category.id)) ? (
+                <Panel style={styles.section}>
+                  <Eyebrow>PUBLISHED DRAWS</Eyebrow>
+                  {item.categories.filter((category) => item.published_draws?.includes(category.id)).map((category) => (
+                    <Pressable key={category.id} style={styles.drawLink} onPress={() => router.push(`/draw/${category.id}` as Href)} accessibilityRole="button">
+                      <Trophy size={15} color={colors.accent} />
+                      <Text style={styles.categoryName}>{category.name}</Text>
+                      <Text style={styles.openDraw}>VIEW DRAW</Text>
+                    </Pressable>
+                  ))}
+                </Panel>
+              ) : null}
+              {matchesQuery.isLoading ? <Panel style={styles.section}><Text style={styles.body}>Loading match schedule…</Text></Panel> :
+                matchesQuery.isError ? <Panel style={styles.section}><StateMessage title="Match schedule unavailable" detail={matchesQuery.error.message} onRetry={() => void matchesQuery.refetch()} /></Panel> :
+                  matchesQuery.data?.length ? (
+                    <Panel style={styles.section}>
+                      <Eyebrow>MATCH SCHEDULE & RESULTS</Eyebrow>
+                      {matchesQuery.data.map((match) => (
+                        <View key={match.id} style={styles.matchRow}>
+                          <View style={styles.matchHeader}>
+                            <Text style={styles.matchCategory}>{match.category_name} · {match.round_name}</Text>
+                            <Text style={styles.matchStatus}>{match.status.replaceAll("_", " ").toUpperCase()}</Text>
+                          </View>
+                          <Text style={styles.matchPlayer}>{match.participant_one || "TBD"}  {match.score_one ?? "–"} : {match.score_two ?? "–"}  {match.participant_two || "TBD"}</Text>
+                          {match.scheduled_at ? <Text style={styles.matchTime}>{dateLabel(match.scheduled_at)}</Text> : null}
+                        </View>
+                      ))}
+                    </Panel>
+                  ) : null}
+              {item.registration_status === "upcoming" ? (
+                <ActionButton
+                  title="REGISTER FOR THIS EVENT"
+                  onPress={() => {
+                    const destinationPath = `/tournament/${item.id}/register`;
+                    const destination = destinationPath as Href;
+                    if (status === "signedIn") router.push(destination);
+                    else router.push(`/sign-in?next=${encodeURIComponent(destinationPath)}`);
+                  }}
+                  style={styles.registerButton}
+                />
+              ) : null}
             </>
           ) : <Panel><StateMessage title="Tournament not found" detail="It may have been unpublished or moved." /></Panel>}
     </Screen>
@@ -74,8 +128,17 @@ const styles = StyleSheet.create({
   infoValue: { color: colors.text, fontSize: 12, lineHeight: 17, fontWeight: "600" },
   section: { marginTop: 12, gap: 9 },
   body: { color: colors.textMuted, fontSize: 12, lineHeight: 19 },
-  status: { marginTop: 14, padding: 15, borderRadius: 16, backgroundColor: "#00BFFF12", borderWidth: 1, borderColor: "#00BFFF35" },
-  statusLabel: { color: colors.textMuted, fontSize: 8, letterSpacing: 1.1, fontWeight: "800" },
-  statusValue: { color: colors.accentBright, fontSize: 12, fontWeight: "900", marginTop: 5, letterSpacing: 0.8 },
+  categoryRow: { paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 4 },
+  categoryName: { color: colors.text, fontSize: 13, fontWeight: "700" },
+  minimumNote: { color: colors.warning, fontSize: 11 },
+  drawLink: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border },
+  openDraw: { color: colors.accent, fontSize: 8, fontWeight: "900", letterSpacing: 0.8, marginLeft: "auto" },
+  matchRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 6 },
+  matchHeader: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  matchCategory: { color: colors.text, fontSize: 10, fontWeight: "800", flex: 1 },
+  matchStatus: { color: colors.accent, fontSize: 8, fontWeight: "800" },
+  matchPlayer: { color: colors.text, fontSize: 11, lineHeight: 18 },
+  matchTime: { color: colors.textMuted, fontSize: 9 },
+  registerButton: { marginTop: 16 },
   muted: { color: colors.textMuted, fontSize: 12 },
 });

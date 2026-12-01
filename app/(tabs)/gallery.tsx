@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { Dimensions, StyleSheet, Text, View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { AppHeader } from "@/components/AppHeader";
 import { PageHeading, Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
@@ -11,6 +12,7 @@ const gap = 10;
 const tileWidth = (Dimensions.get("window").width - 44 - gap) / 2;
 
 export default function GalleryScreen() {
+  const reduceMotion = useReducedMotion();
   const query = useGallery();
   return (
     <Screen scroll contentStyle={styles.content}>
@@ -22,7 +24,7 @@ export default function GalleryScreen() {
             <View style={styles.grid}>
               {query.data.map((item, index) => (
                 <View key={item.id} style={[styles.tile, index % 3 === 0 && styles.tall]}>
-                  <Image source={{ uri: item.image_url }} contentFit="cover" style={styles.image} transition={180} />
+                  <Image source={{ uri: item.image_url }} contentFit="cover" style={styles.image} transition={reduceMotion ? 0 : 180} />
                   {item.title || item.caption ? (
                     <View style={styles.caption}><Text numberOfLines={2} style={styles.captionText}>{item.title || item.caption}</Text></View>
                   ) : null}

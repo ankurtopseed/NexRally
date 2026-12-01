@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 import { ArrowRight, CalendarDays, MapPin, Trophy } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { ActionButton } from "@/components/ActionButton";
 import { AppHeader } from "@/components/AppHeader";
 import { Eyebrow, PageHeading, Panel } from "@/components/Panel";
@@ -80,8 +81,9 @@ export default function HomeScreen() {
 }
 
 function HeroCard({ onPress }: { onPress: () => void }) {
+  const reduceMotion = useReducedMotion();
   return (
-    <View style={styles.heroWrap}>
+    <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(420)} style={styles.heroWrap}>
       <LinearGradient colors={["#10344A", "#102237", "#0A1725"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
         <View style={styles.heroGlow} />
         <View style={styles.heroContent}>
@@ -96,7 +98,7 @@ function HeroCard({ onPress }: { onPress: () => void }) {
         </View>
         <View style={styles.heroIndex}><Text style={styles.heroIndexText}>01 / COMPETE</Text></View>
       </LinearGradient>
-    </View>
+    </Animated.View>
   );
 }
 

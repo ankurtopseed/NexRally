@@ -2,9 +2,12 @@ import { Tabs } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/lib/theme";
+import { useAuth } from "@/lib/auth";
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { player } = useAuth();
+  const canVolunteer = player?.role === "volunteer" || player?.role === "super_admin";
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
@@ -32,6 +35,11 @@ export default function TabLayout() {
       <Tabs.Screen name="home" options={{ title: "Home" }} />
       <Tabs.Screen name="about" options={{ title: "About" }} />
       <Tabs.Screen name="tournaments" options={{ title: "Events" }} />
+      <Tabs.Screen name="announcements" options={{ title: "News" }} />
+      <Tabs.Screen name="organisations" options={{ title: "Organisations" }} />
+      <Tabs.Screen name="package" options={{ title: "Package", href: player?.is_verified ? undefined : null }} />
+      <Tabs.Screen name="volunteer" options={{ title: "Check-in", href: canVolunteer ? undefined : null }} />
+      <Tabs.Screen name="admin-announcements" options={{ title: "Admin news", href: player?.role === "super_admin" ? undefined : null }} />
       <Tabs.Screen name="rankings" options={{ title: "Rankings" }} />
       <Tabs.Screen name="gallery" options={{ title: "Gallery" }} />
       <Tabs.Screen name="sponsors" options={{ title: "Sponsors" }} />

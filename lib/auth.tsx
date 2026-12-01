@@ -1,5 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
+import * as ImagePicker from "expo-image-picker";
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { Platform } from "react-native";
 import { apiRequest, ApiError, hasSession, loginSession, logoutSession, setUnauthorizedHandler } from "@/lib/api";
 import { fetchPlayer } from "@/lib/queries";
 import { Player } from "@/lib/types";
@@ -9,7 +11,7 @@ type AuthContextValue = {
   player: Player | null;
   error: string | null;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (data: Record<string, string>) => Promise<string>;
+  signUp: (data: Record<string, string>, photo?: ImagePicker.ImagePickerAsset) => Promise<string>;
   signOut: () => Promise<void>;
   restoreSession: () => Promise<void>;
 };
@@ -67,9 +69,25 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setStatus("signedIn");
   }, [queryClient]);
 
-  const signUp = useCallback(async (data: Record<string, string>) => {
+  const signUp = useCallback(async (data: Record<string, string>, photo?: ImagePicker.ImagePickerAsset) => {
     const form = new FormData();
     for (const [key, value] of Object.entries(data)) form.append(key, value);
+    if (photo) {
+      if (photo.fileSize && photo.fileSize > 5 * 1024 * 1024) {
+        throw new ApiError("Profile photos must be 5 MB or smaller.");
+      }
+      if (Platform.OS === "web") {
+        const response = await fetch(photo.uri);
+        if (!response.ok) throw new ApiError("Unable to read the selected profile photo.");
+        form.append("profile_photo", await response.blob(), photo.fileName || "profile-photo.jpg");
+      } else {
+        form.append("profile_photo", {
+          uri: photo.uri,
+          name: photo.fileName || "profile-photo.jpg",
+          type: photo.mimeType || "image/jpeg",
+        } as unknown as Blob);
+      }
+    }
     const result = await apiRequest<{ message: string }>("/api/auth/register", { method: "POST", body: form });
     return result.message;
   }, []);

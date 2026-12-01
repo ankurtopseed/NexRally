@@ -19,7 +19,7 @@
         "expo-image-picker",
         {
           "photosPermission": "TTCL uses your photos to set your player profile image.",
-          "cameraPermission": "TTCL uses your camera to take a player profile image.",
+          "cameraPermission": "TTCL uses your camera to take profile photos and scan event QR codes.",
           "microphonePermission": false
         }
       ]

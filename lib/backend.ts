@@ -1,10 +1,13 @@
-import { GalleryItem, Player, Ranking, Tournament } from "./types";
+import { GalleryItem, Player, Ranking, Tournament, TournamentCategory } from "./types";
 
 type BackendProfile = {
   first_name: string;
   last_name: string;
   mobile_number: string;
   organisation_name: string | null;
+  company_name?: string | null;
+  playing_location?: string | null;
+  organisations?: { id: number; name: string }[];
   city: string;
   state: string;
   photo_url: string | null;
@@ -15,7 +18,16 @@ type BackendProfile = {
   blade: string | null;
 };
 
-export type CurrentUser = { id: number; email: string; profile: BackendProfile | null };
+export type CurrentUser = {
+  id: number;
+  email: string;
+  role?: "user" | "admin" | "super_admin" | "match_referee" | "umpire" | "volunteer" | string;
+  is_admin?: boolean;
+  is_organisation_admin?: boolean;
+  is_verified?: boolean;
+  custom_role?: Player["custom_role"];
+  profile: BackendProfile | null;
+};
 export type BackendEvent = {
   id: number;
   name: string;
@@ -24,14 +36,32 @@ export type BackendEvent = {
   city: string | null;
   starts_at: string;
   ends_at: string | null;
+  season: string;
   status: string;
-  tournament_categories: { name: string }[];
+  day_min_fees?: Record<string, number>;
+  published_draws?: number[];
+  tournament_categories: TournamentCategory[];
+};
+export type BackendMatch = {
+  id: number;
+  event_id: number;
+  category_id: number;
+  category_name: string;
+  round_name: string;
+  draw_number: number | null;
+  participant_one: string | null;
+  participant_two: string | null;
+  scheduled_at: string | null;
+  score_one: number | null;
+  score_two: number | null;
+  status: string;
+  updated_at: string | null;
 };
 export type BackendRanking = {
   id: number;
   first_name: string;
   last_name: string;
-  photo_url: string | null;
+  photo_url?: string | null;
   rank: number;
   ranking_points: number;
 };
@@ -47,13 +77,20 @@ export function imageUrl(url: string | null | undefined, baseUrl: string): strin
 }
 
 export function mapPlayer(user: CurrentUser, baseUrl: string): Player {
-  if (!user.profile) throw new Error("This account does not have a player profile.");
   return {
-    ...user.profile,
+    ...(user.profile ?? {}),
     id: user.id,
     email: user.email,
-    organization: user.profile.organisation_name,
-    profile_photo_url: imageUrl(user.profile.photo_url, baseUrl),
+    role: user.role,
+    is_verified: user.is_verified,
+    is_admin: user.is_admin,
+    is_organisation_admin: user.is_organisation_admin,
+    custom_role: user.custom_role,
+    organization: user.profile?.organisation_name,
+    organisations: user.profile?.organisations,
+    company_name: user.profile?.company_name,
+    playing_location: user.profile?.playing_location,
+    profile_photo_url: imageUrl(user.profile?.photo_url, baseUrl),
   };
 }
 
@@ -66,8 +103,12 @@ export function mapEvent(event: BackendEvent): Tournament {
     location: event.city,
     start_date: event.starts_at,
     end_date: event.ends_at,
+    season: event.season,
     registration_status: event.status,
     event_categories: event.tournament_categories.map((category) => category.name),
+    categories: event.tournament_categories,
+    day_min_fees: event.day_min_fees ?? {},
+    published_draws: event.published_draws ?? [],
   };
 }
 

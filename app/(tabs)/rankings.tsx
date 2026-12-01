@@ -1,19 +1,58 @@
 import { Image } from "expo-image";
 import { Medal } from "lucide-react-native";
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
 import { AppHeader } from "@/components/AppHeader";
 import { Eyebrow, PageHeading, Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
-import { useRankings } from "@/lib/queries";
+import { useDefaultRankingScope, useRankingCategories, useRankingOrganisations, useRankings } from "@/lib/queries";
 import { colors } from "@/lib/theme";
 
 export default function RankingsScreen() {
-  const query = useRankings();
+  const scopeQuery = useDefaultRankingScope();
+  const organisationsQuery = useRankingOrganisations();
+  const categoriesQuery = useRankingCategories();
+  const [year, setYear] = useState<number | undefined>();
+  const [organisationId, setOrganisationId] = useState<number | null | undefined>();
+  const [categoryId, setCategoryId] = useState<number | null | undefined>();
+  const effectiveYear = year ?? scopeQuery.data?.year ?? new Date().getFullYear();
+  const effectiveOrganisation = organisationId === undefined ? scopeQuery.data?.organisation_id : organisationId;
+  const effectiveCategory = categoryId === undefined ? scopeQuery.data?.category_id : categoryId;
+  const query = useRankings({
+    year: effectiveYear,
+    organisation_id: effectiveOrganisation,
+    category_id: effectiveCategory,
+  });
+  const years = scopeQuery.data?.available_years.length ? scopeQuery.data.available_years : [effectiveYear];
   return (
     <Screen scroll contentStyle={styles.content}>
       <AppHeader />
       <PageHeading title="Rankings" subtitle="Every point tells a story. See where the league stands." />
+      <Panel style={styles.filters}>
+        <Text style={styles.filterLabel}>RANKING YEAR</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          {years.map((option) => (
+            <FilterChip key={option} label={String(option)} selected={effectiveYear === option} onPress={() => setYear(option)} />
+          ))}
+        </ScrollView>
+        <Text style={styles.filterLabel}>ORGANISATION</Text>
+        {organisationsQuery.isError ? <Text style={styles.filterError}>{organisationsQuery.error.message}</Text> : null}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <FilterChip label="All" selected={effectiveOrganisation == null} onPress={() => setOrganisationId(null)} />
+          {(organisationsQuery.data ?? []).map((organisation) => (
+            <FilterChip key={organisation.id} label={organisation.name} selected={effectiveOrganisation === organisation.id} onPress={() => setOrganisationId(organisation.id)} />
+          ))}
+        </ScrollView>
+        <Text style={styles.filterLabel}>CATEGORY</Text>
+        {categoriesQuery.isError ? <Text style={styles.filterError}>{categoriesQuery.error.message}</Text> : null}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <FilterChip label="All" selected={effectiveCategory == null} onPress={() => setCategoryId(null)} />
+          {(categoriesQuery.data ?? []).map((category) => (
+            <FilterChip key={category.id} label={category.name} selected={effectiveCategory === category.id} onPress={() => setCategoryId(category.id)} />
+          ))}
+        </ScrollView>
+      </Panel>
       <View style={styles.header}>
         <Eyebrow>LEAGUE LEADERS</Eyebrow>
         {query.data ? <Text style={styles.count}>{query.data.length} PLAYERS</Text> : null}
@@ -43,8 +82,24 @@ export default function RankingsScreen() {
   );
 }
 
+function FilterChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: selected }} style={[styles.chip, selected && styles.chipSelected]}>
+      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
+  filters: { padding: 13, marginBottom: 18, gap: 8 },
+  filterLabel: { color: colors.textMuted, fontSize: 8, letterSpacing: 1.2, fontWeight: "900", marginTop: 3 },
+  filterError: { color: colors.danger, fontSize: 10 },
+  chips: { gap: 7, paddingVertical: 2 },
+  chip: { minHeight: 34, justifyContent: "center", paddingHorizontal: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 10 },
+  chipSelected: { borderColor: colors.accent, backgroundColor: "#00BFFF12" },
+  chipText: { color: colors.textMuted, fontSize: 9, fontWeight: "800" },
+  chipTextSelected: { color: colors.accent },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
   count: { color: colors.textMuted, fontSize: 9, letterSpacing: 1.2, fontWeight: "700" },
   list: { paddingHorizontal: 13, paddingVertical: 6 },
