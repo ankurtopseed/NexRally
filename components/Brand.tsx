@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useThemedStyles } from "@/lib/theme";
 
 export function Brand({ compact = false }: { compact?: boolean }) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.row}>
       <View style={styles.mark}>
@@ -15,7 +16,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   mark: {
     width: 36,
@@ -25,7 +26,7 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#0B2437",
+    backgroundColor: colors.brandMark,
   },
   ball: {
     width: 13,

@@ -6,9 +6,11 @@ import { Eyebrow, PageHeading, Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
 import { usePublishedDraw } from "@/lib/queries";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 export default function PublishedDrawScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { categoryId } = useLocalSearchParams<{ categoryId: string }>();
   const query = usePublishedDraw(categoryId, Boolean(categoryId));
   const draw = query.data;
@@ -67,7 +69,7 @@ export default function PublishedDrawScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   back: { flexDirection: "row", alignItems: "center", gap: 7, minHeight: 34, marginBottom: 13 },
   backText: { color: colors.accent, fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },

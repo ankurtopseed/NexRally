@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Control, Controller, FieldPath, FieldValues } from "react-hook-form";
 import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
 import { Eye, EyeOff } from "lucide-react-native";
-import { colors, radius } from "@/lib/theme";
+import { radius, ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 type Props<T extends FieldValues> = {
   control: Control<T>;
@@ -25,6 +25,8 @@ export function FormField<T extends FieldValues>({
   autoCapitalize = "none",
   autoComplete,
 }: Props<T>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [visible, setVisible] = useState(false);
   return (
     <Controller
@@ -39,7 +41,7 @@ export function FormField<T extends FieldValues>({
               onChangeText={onChange}
               onBlur={onBlur}
               placeholder={placeholder}
-              placeholderTextColor="#71869B"
+              placeholderTextColor={colors.placeholder}
               secureTextEntry={secure && !visible}
               keyboardType={keyboardType}
               autoCapitalize={autoCapitalize}
@@ -66,7 +68,7 @@ export function FormField<T extends FieldValues>({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   group: { gap: 8, marginBottom: 16 },
   label: { color: colors.text, fontSize: 12, fontWeight: "700" },
   inputFrame: {
@@ -75,7 +77,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: "#0B1726",
+    backgroundColor: colors.inputBackground,
     borderRadius: radius.medium,
     paddingHorizontal: 15,
   },

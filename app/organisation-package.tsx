@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
+import { ArrowLeft } from "lucide-react-native";
 import QRCode from "react-native-qrcode-svg";
 import { useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -12,11 +13,13 @@ import { authedRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useMyOrganisationPackage } from "@/lib/queries";
 import { OrganisationPackageOrder } from "@/lib/types";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 type OrderDraft = { name: string; city: string; state: string };
 
 export default function OrganisationPackageScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { status, player } = useAuth();
   const queryClient = useQueryClient();
   const query = useMyOrganisationPackage(status === "signedIn" && player?.is_verified === true);
@@ -78,14 +81,19 @@ export default function OrganisationPackageScreen() {
   return (
     <Screen scroll contentStyle={styles.content}>
       <AppHeader name={player?.first_name} />
+      <Pressable style={styles.back} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} accessibilityRole="button">
+        <ArrowLeft size={15} color={colors.accent} />
+        <Text style={styles.backText}>Back</Text>
+      </Pressable>
       <PageHeading title="Organisation package" subtitle="Apply for a TTCL organisation package and track its payment review." />
       {status === "signedOut" ? (
         <Panel style={styles.panel}>
-          <Text style={styles.body}>Sign in with a verified player profile to apply.</Text>
+          <Text style={styles.body}>Create a player account or sign in before purchasing the annual organisation package.</Text>
           <ActionButton title="SIGN IN" onPress={() => router.push("/sign-in")} />
+          <ActionButton title="CREATE PLAYER ACCOUNT" variant="secondary" onPress={() => router.push("/sign-up")} />
         </Panel>
       ) : status === "signedIn" && !canApply ? (
-        <Panel><Text style={styles.body}>Email verification and a player profile are required to apply.</Text></Panel>
+        <Panel><Text style={styles.body}>Verify your email first. Verify your account before purchasing the organisation package.</Text></Panel>
       ) : null}
       {canApply && query.isLoading ? <Panel><Text style={styles.body}>Checking your package order…</Text></Panel> : null}
       {canApply && query.isError ? <Panel><StateMessage title="Package order unavailable" detail={query.error.message} onRetry={() => void query.refetch()} /></Panel> : null}
@@ -108,7 +116,7 @@ export default function OrganisationPackageScreen() {
               <View style={styles.qr}><QRCode value={order.upi_uri} size={180} /></View>
               <ActionButton title="OPEN UPI APP" onPress={() => void openUpi()} variant="secondary" />
               <Text style={styles.fieldLabel}>TRANSACTION REFERENCE</Text>
-              <TextInput value={reference} onChangeText={setReference} autoCapitalize="characters" maxLength={80} style={styles.input} placeholder="UPI transaction ID" placeholderTextColor="#71869B" accessibilityLabel="UPI transaction reference" />
+              <TextInput value={reference} onChangeText={setReference} autoCapitalize="characters" maxLength={80} style={styles.input} placeholder="UPI transaction ID" placeholderTextColor={colors.placeholder} accessibilityLabel="UPI transaction reference" />
               <ActionButton title="SUBMIT FOR REVIEW" onPress={() => paymentMutation.mutate()} loading={paymentMutation.isPending} disabled={reference.trim().length < 6} />
             </>
           ) : <Text style={styles.body}>UPI payments are not configured. Contact the league before making a payment.</Text>}
@@ -118,11 +126,11 @@ export default function OrganisationPackageScreen() {
         <Panel style={styles.panel}>
           <Text style={styles.body}>{order?.status === "rejected" ? "The previous package application was rejected. You may submit a new application." : "Create an order for a new organisation. Existing names are checked by TTCL before approval."}</Text>
           <Text style={styles.fieldLabel}>ORGANISATION / BUSINESS NAME</Text>
-          <TextInput value={draft.name} onChangeText={(name) => setDraft((current) => ({ ...current, name }))} maxLength={180} style={styles.input} placeholder="Organisation name" placeholderTextColor="#71869B" accessibilityLabel="Organisation or business name" />
+          <TextInput value={draft.name} onChangeText={(name) => setDraft((current) => ({ ...current, name }))} maxLength={180} style={styles.input} placeholder="Organisation name" placeholderTextColor={colors.placeholder} accessibilityLabel="Organisation or business name" />
           <Text style={styles.fieldLabel}>CITY</Text>
-          <TextInput value={draft.city} onChangeText={(city) => setDraft((current) => ({ ...current, city }))} maxLength={120} style={styles.input} placeholder="City" placeholderTextColor="#71869B" accessibilityLabel="City" />
+          <TextInput value={draft.city} onChangeText={(city) => setDraft((current) => ({ ...current, city }))} maxLength={120} style={styles.input} placeholder="City" placeholderTextColor={colors.placeholder} accessibilityLabel="City" />
           <Text style={styles.fieldLabel}>STATE</Text>
-          <TextInput value={draft.state} onChangeText={(state) => setDraft((current) => ({ ...current, state }))} maxLength={120} style={styles.input} placeholder="State" placeholderTextColor="#71869B" accessibilityLabel="State" />
+          <TextInput value={draft.state} onChangeText={(state) => setDraft((current) => ({ ...current, state }))} maxLength={120} style={styles.input} placeholder="State" placeholderTextColor={colors.placeholder} accessibilityLabel="State" />
           <ActionButton title="START PACKAGE ORDER" onPress={() => createMutation.mutate()} loading={createMutation.isPending} disabled={!draft.name.trim()} />
         </Panel>
       ) : null}
@@ -133,8 +141,10 @@ export default function OrganisationPackageScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
+  back: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 8, alignSelf: "flex-start" },
+  backText: { color: colors.accent, fontSize: 12, fontWeight: "700" },
   panel: { gap: 12, marginBottom: 12 },
   title: { color: colors.text, fontSize: 16, fontWeight: "800" },
   body: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },

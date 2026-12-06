@@ -13,9 +13,10 @@ import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
 import { useAuth } from "@/lib/auth";
 import { authedRequest } from "@/lib/api";
+import { formatRoleLabel } from "@/lib/format";
 import { useMyRegistrations, useMyTickets, usePlayer, usePlayerQr } from "@/lib/queries";
 import { MyRegistration, MyTicket } from "@/lib/registration";
-import { colors, radius } from "@/lib/theme";
+import { radius, ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 type ProfileDraft = {
   first_name?: string;
@@ -33,6 +34,8 @@ type PasswordDraft = {
 };
 
 export default function ProfileScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { status, signOut } = useAuth();
   const queryClient = useQueryClient();
   const query = usePlayer(status === "signedIn");
@@ -232,7 +235,11 @@ export default function ProfileScreen() {
                   </Pressable>
                 </View>
                 <View style={styles.playerIdentity}>
-                  <Eyebrow>{player.player_category?.toUpperCase() || "TTCL PLAYER"}</Eyebrow>
+                  <Eyebrow>
+                    {player.role && player.role !== "user"
+                      ? formatRoleLabel(player.role, player.custom_role?.name).toUpperCase()
+                      : player.player_category?.toUpperCase() || "TTCL PLAYER"}
+                  </Eyebrow>
                   <Text style={styles.fullName}>{fullName}</Text>
                   <Text style={styles.email}>{player.email || "Email not available"}</Text>
                 </View>
@@ -252,7 +259,7 @@ export default function ProfileScreen() {
                         autoCapitalize="words"
                         style={styles.input}
                         placeholder="Not provided"
-                        placeholderTextColor="#71869B"
+                        placeholderTextColor={colors.placeholder}
                       />
                     </View>
                   ))}
@@ -285,7 +292,7 @@ export default function ProfileScreen() {
               maxLength={128}
               style={styles.input}
               placeholder="Current password"
-              placeholderTextColor="#71869B"
+              placeholderTextColor={colors.placeholder}
               accessibilityLabel="Current password"
             />
             <TextInput
@@ -296,7 +303,7 @@ export default function ProfileScreen() {
               maxLength={128}
               style={styles.input}
               placeholder="New password"
-              placeholderTextColor="#71869B"
+              placeholderTextColor={colors.placeholder}
               accessibilityLabel="New password"
             />
             <TextInput
@@ -307,7 +314,7 @@ export default function ProfileScreen() {
               maxLength={128}
               style={styles.input}
               placeholder="Confirm new password"
-              placeholderTextColor="#71869B"
+              placeholderTextColor={colors.placeholder}
               accessibilityLabel="Confirm new password"
             />
             {passwordError ? <Text accessibilityRole="alert" style={styles.error}>{passwordError}</Text> : null}
@@ -346,6 +353,9 @@ export default function ProfileScreen() {
       ) : null}
       {message ? <Text style={message.startsWith("Profile") ? styles.success : styles.error}>{message}</Text> : null}
       {uploadMutation.error ? <Text style={styles.error}>{uploadMutation.error.message}</Text> : null}
+      <Pressable style={styles.renewLink} onPress={() => router.push("/organisation-package")} accessibilityRole="button">
+        <Text style={styles.renewLinkText}>REGISTER OR RENEW AN ORGANISATION</Text>
+      </Pressable>
       <Pressable style={styles.signOut} onPress={confirmSignOut} accessibilityRole="button">
         <LogOut size={17} color={colors.danger} />
         <Text style={styles.signOutText}>SIGN OUT</Text>
@@ -355,6 +365,7 @@ export default function ProfileScreen() {
 }
 
 function RegistrationRow({ registration }: { registration: MyRegistration }) {
+  const styles = useThemedStyles(createStyles);
   const players = registration.members.map((member) =>
     `${member.name}${member.is_you ? " (you)" : ""}${member.is_captain ? " · captain" : ""}`,
   ).join(", ");
@@ -369,6 +380,7 @@ function RegistrationRow({ registration }: { registration: MyRegistration }) {
 }
 
 function TicketCard({ ticket }: { ticket: MyTicket }) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.ticketCard}>
       <Text style={styles.activityTitle}>{ticket.event_name}</Text>
@@ -386,6 +398,7 @@ function TicketCard({ ticket }: { ticket: MyTicket }) {
 }
 
 function TicketCode({ label, value }: { label: string; value: string }) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.qrCode}>
       <QRCode value={value} size={132} />
@@ -395,6 +408,7 @@ function TicketCode({ label, value }: { label: string; value: string }) {
 }
 
 function Detail({ label, value, last = false }: { label: string; value?: string | null; last?: boolean }) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.detailRow, !last && styles.detailBorder]}>
       <Text style={styles.detailLabel}>{label}</Text>
@@ -403,12 +417,12 @@ function Detail({ label, value, last = false }: { label: string; value?: string 
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   profileCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, marginBottom: 12 },
   avatarWrap: { position: "relative" },
   avatar: { width: 65, height: 65, borderRadius: 33, backgroundColor: colors.backgroundAlt },
-  avatarFallback: { width: 65, height: 65, borderRadius: 33, backgroundColor: "#00BFFF12", alignItems: "center", justifyContent: "center" },
+  avatarFallback: { width: 65, height: 65, borderRadius: 33, backgroundColor: colors.accentFaint, alignItems: "center", justifyContent: "center" },
   camera: { position: "absolute", bottom: -2, right: -3, width: 25, height: 25, borderRadius: 13, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.surface },
   playerIdentity: { flex: 1, gap: 4 },
   fullName: { color: colors.text, fontSize: 16, fontWeight: "800" },
@@ -434,7 +448,9 @@ const styles = StyleSheet.create({
   input: { minHeight: 42, borderRadius: 12, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, color: colors.text, backgroundColor: colors.backgroundAlt },
   error: { color: colors.danger, fontSize: 12, lineHeight: 18, marginVertical: 9 },
   success: { color: colors.success, fontSize: 12, marginTop: 12 },
-  signOut: { marginTop: 22, minHeight: 50, borderRadius: radius.medium, borderWidth: 1, borderColor: "#FF777733", backgroundColor: "#FF77770A", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 9 },
+  renewLink: { marginTop: 18, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  renewLinkText: { color: colors.accent, fontSize: 10, letterSpacing: 1.2, fontWeight: "800" },
+  signOut: { marginTop: 22, minHeight: 50, borderRadius: radius.medium, borderWidth: 1, borderColor: colors.dangerBorder, backgroundColor: colors.dangerSoft, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 9 },
   signOutText: { color: colors.danger, fontSize: 10, letterSpacing: 1.5, fontWeight: "900" },
   muted: { color: colors.textMuted, fontSize: 12 },
 });

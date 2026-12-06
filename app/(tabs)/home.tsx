@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { Image } from "expo-image";
 import { ArrowRight, CalendarDays, MapPin, Trophy } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -11,16 +11,20 @@ import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
 import { useLeagueStats, usePlayer, useRankings, useTournaments } from "@/lib/queries";
 import { useAuth } from "@/lib/auth";
-import { colors, radius } from "@/lib/theme";
+import { radius, ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 import { formatDateLabel } from "@/lib/format";
 import { Tournament } from "@/lib/types";
 
 export default function HomeScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { status } = useAuth();
   const playerQuery = usePlayer(status === "signedIn");
   const leagueStats = useLeagueStats();
   const tournamentsQuery = useTournaments();
   const rankingsQuery = useRankings();
+  // Web equivalent: signed-in visitors on "/" are sent to their profile.
+  if (status === "signedIn") return <Redirect href="/(tabs)/profile" />;
   const player = playerQuery.data;
   const displayName = player?.first_name ?? player?.name?.split(" ")[0];
   const firstTournament = tournamentsQuery.data
@@ -81,13 +85,14 @@ export default function HomeScreen() {
 }
 
 function HeroCard({ onPress }: { onPress: () => void }) {
+  const styles = useThemedStyles(createStyles);
   const reduceMotion = useReducedMotion();
   return (
     <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(420)} style={styles.heroWrap}>
       <LinearGradient colors={["#10344A", "#102237", "#0A1725"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
         <View style={styles.heroGlow} />
         <View style={styles.heroContent}>
-          <Eyebrow>TABLE TENNIS. YOUR WAY.</Eyebrow>
+          <Text style={styles.heroEyebrow}>TABLE TENNIS. YOUR WAY.</Text>
           <Text style={styles.heroTitle}>YOUR ARENA{"\n"}AWAITS.</Text>
           <Text style={styles.heroCopy}>Find your next challenge on the table.</Text>
           <ActionButton title="EXPLORE TOURNAMENTS" onPress={onPress} style={styles.heroButton} />
@@ -103,6 +108,8 @@ function HeroCard({ onPress }: { onPress: () => void }) {
 }
 
 function Stat({ label, value, icon }: { label: string; value?: string | number; icon?: string }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <Panel style={styles.stat}>
       {icon === "trophy" ? <Trophy size={15} color={colors.accent} /> : <View style={styles.statLine} />}
@@ -113,6 +120,8 @@ function Stat({ label, value, icon }: { label: string; value?: string | number; 
 }
 
 function TournamentCard({ item, onPress }: { item: Tournament; onPress: () => void }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable onPress={onPress} accessibilityRole="button">
       <Panel style={styles.tournamentCard}>
@@ -132,7 +141,7 @@ function TournamentCard({ item, onPress }: { item: Tournament; onPress: () => vo
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   greeting: { marginBottom: 17 },
   greetingText: { color: colors.textMuted, fontSize: 9, letterSpacing: 2, fontWeight: "800" },
@@ -141,13 +150,15 @@ const styles = StyleSheet.create({
   heroWrap: { borderRadius: radius.large, overflow: "hidden", marginBottom: 27 },
   hero: { minHeight: 225, borderRadius: radius.large, borderWidth: 1, borderColor: "#286078", padding: 20, justifyContent: "center" },
   heroContent: { zIndex: 2, maxWidth: "76%" },
-  heroGlow: { position: "absolute", width: 210, height: 210, borderRadius: 105, right: -25, top: 4, backgroundColor: "#00BFFF10" },
-  heroTitle: { color: colors.text, fontSize: 28, lineHeight: 30, fontWeight: "900", marginTop: 11 },
-  heroCopy: { color: colors.textMuted, fontSize: 11, marginTop: 8, marginBottom: 15 },
+  heroGlow: { position: "absolute", width: 210, height: 210, borderRadius: 105, right: -25, top: 4, backgroundColor: "#00BFFF12" },
+  // The hero keeps its dark gradient in both themes, so its text stays light.
+  heroEyebrow: { color: "#00BFFF", fontSize: 10, fontWeight: "800", letterSpacing: 1.8, textTransform: "uppercase" },
+  heroTitle: { color: "#FFFFFF", fontSize: 28, lineHeight: 30, fontWeight: "900", marginTop: 11 },
+  heroCopy: { color: "#9FB2C7", fontSize: 11, marginTop: 8, marginBottom: 15 },
   heroButton: { minHeight: 43, alignSelf: "flex-start", paddingHorizontal: 13 },
   orbit: { position: "absolute", width: 134, height: 134, borderRadius: 67, borderWidth: 1, borderColor: "#75E6FF33", right: -9, top: 34, justifyContent: "center", alignItems: "center", transform: [{ rotate: "-30deg" }] },
   orbitBall: { width: 22, height: 22, borderRadius: 11, backgroundColor: "#F4FAFF", position: "absolute", top: 7, right: 26, shadowColor: colors.accent, shadowRadius: 10, shadowOpacity: 0.8 },
-  orbitLine: { width: 1, height: 108, backgroundColor: "#00BFFF38", transform: [{ rotate: "42deg" }] },
+  orbitLine: { width: 1, height: 108, backgroundColor: colors.accentBorder, transform: [{ rotate: "42deg" }] },
   heroIndex: { position: "absolute", right: 15, bottom: 13 },
   heroIndexText: { color: "#77DFFF", fontSize: 8, letterSpacing: 1.4 },
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 13, marginTop: 2 },
@@ -161,7 +172,7 @@ const styles = StyleSheet.create({
   muted: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
   tournamentCard: { flexDirection: "row", alignItems: "center", gap: 13, padding: 13, marginBottom: 25 },
   tournamentImage: { width: 58, height: 64, borderRadius: 14, backgroundColor: colors.backgroundAlt },
-  tournamentImageFallback: { width: 58, height: 64, borderRadius: 14, backgroundColor: "#00BFFF12", alignItems: "center", justifyContent: "center" },
+  tournamentImageFallback: { width: 58, height: 64, borderRadius: 14, backgroundColor: colors.accentFaint, alignItems: "center", justifyContent: "center" },
   tournamentInfo: { flex: 1, gap: 6 },
   tournamentTitle: { color: colors.text, fontSize: 13, fontWeight: "800" },
   meta: { flexDirection: "row", alignItems: "center", gap: 6 },

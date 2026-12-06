@@ -4,15 +4,12 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
-import { AppHeader } from "@/components/AppHeader";
-import { PageHeading, Panel } from "@/components/Panel";
-import { Screen } from "@/components/Screen";
+import { Panel } from "@/components/Panel";
 import { StateMessage } from "@/components/StateMessage";
 import { authedRequest, getApiBaseUrl } from "@/lib/api";
 import { imageUrl } from "@/lib/backend";
-import { useAuth } from "@/lib/auth";
 import { Announcement } from "@/lib/types";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useThemedStyles } from "@/lib/theme";
 
 type Draft = {
   id?: number;
@@ -26,14 +23,13 @@ type Draft = {
 
 const blankDraft = (): Draft => ({ title: "", event_date: "", event_time: "", venue: "", description: "" });
 
-export default function AdminAnnouncementsScreen() {
-  const { player } = useAuth();
-  const isSuperAdmin = player?.role === "super_admin";
+export function AnnouncementAdmin({ enabled }: { enabled: boolean }) {
+  const styles = useThemedStyles(createStyles);
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ["admin-announcements"],
     queryFn: () => authedRequest<Announcement[]>("/api/announcements/admin"),
-    enabled: isSuperAdmin,
+    enabled,
   });
   const [draft, setDraft] = useState<Draft>(blankDraft);
   const [flyer, setFlyer] = useState<ImagePicker.ImagePickerAsset | null>(null);
@@ -142,20 +138,8 @@ export default function AdminAnnouncementsScreen() {
     }
   };
 
-  if (!isSuperAdmin) {
-    return (
-      <Screen scroll contentStyle={styles.content}>
-        <AppHeader />
-        <PageHeading title="Announcement management" subtitle="Super administrator access is required." />
-        <Panel><StateMessage title="Access restricted" detail="Sign in with a super administrator account to manage announcements." /></Panel>
-      </Screen>
-    );
-  }
-
   return (
-    <Screen scroll contentStyle={styles.content}>
-      <AppHeader name={player?.first_name} />
-      <PageHeading title="Announcement management" subtitle="Create, publish, update or remove league announcements." />
+    <>
       <Panel style={styles.form}>
         <Text style={styles.formTitle}>{draft.id ? "EDIT ANNOUNCEMENT" : "NEW ANNOUNCEMENT"}</Text>
         <Field label="TITLE" value={draft.title} maxLength={200} onChange={(title) => setDraft((current) => ({ ...current, title }))} />
@@ -184,7 +168,7 @@ export default function AdminAnnouncementsScreen() {
               </View>
             </Panel>
           )) : <Panel><Text style={styles.body}>No announcements have been created.</Text></Panel>}
-    </Screen>
+    </>
   );
 }
 
@@ -195,6 +179,7 @@ function Field({ label, value, onChange, multiline = false, maxLength }: {
   multiline?: boolean;
   maxLength?: number;
 }) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -203,8 +188,7 @@ function Field({ label, value, onChange, multiline = false, maxLength }: {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { paddingTop: 12, paddingBottom: 35 },
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   form: { padding: 15, gap: 12, marginBottom: 14 },
   formTitle: { color: colors.text, fontSize: 11, letterSpacing: 1.2, fontWeight: "900" },
   field: { gap: 6 },

@@ -8,7 +8,7 @@ import { Eyebrow, PageHeading, Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
 import { useTournaments } from "@/lib/queries";
-import { colors, radius } from "@/lib/theme";
+import { radius, ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 import { formatDateLabel } from "@/lib/format";
 import { EventStatus, Tournament } from "@/lib/types";
 
@@ -21,6 +21,7 @@ const filters: { label: string; value?: EventStatus }[] = [
 ];
 
 export default function TournamentsScreen() {
+  const styles = useThemedStyles(createStyles);
   const [status, setStatus] = useState<EventStatus | undefined>();
   const query = useTournaments(status);
   return (
@@ -53,6 +54,8 @@ export default function TournamentsScreen() {
 }
 
 function TournamentItem({ item }: { item: Tournament }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const status = item.registration_status?.replaceAll("_", " ").toUpperCase() || "DETAILS";
   return (
     <Pressable onPress={() => router.push(`/tournament/${item.id}`)} accessibilityRole="button">
@@ -73,18 +76,18 @@ function TournamentItem({ item }: { item: Tournament }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   filters: { gap: 8, paddingBottom: 16 },
   filter: { minHeight: 38, justifyContent: "center", paddingHorizontal: 13, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.backgroundAlt },
-  selectedFilter: { borderColor: colors.accent, backgroundColor: "#00BFFF1A" },
+  selectedFilter: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   filterText: { color: colors.textMuted, fontSize: 10, fontWeight: "800" },
   selectedFilterText: { color: colors.accentBright },
   kicker: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   count: { color: colors.textMuted, fontSize: 9, letterSpacing: 1.4, fontWeight: "800" },
   card: { padding: 13, marginBottom: 12, borderRadius: radius.medium },
   image: { height: 150, width: "100%", borderRadius: 14, marginBottom: 14, backgroundColor: colors.backgroundAlt },
-  imageFallback: { height: 120, width: "100%", borderRadius: 14, marginBottom: 14, backgroundColor: "#00BFFF12", justifyContent: "center", alignItems: "center" },
+  imageFallback: { height: 120, width: "100%", borderRadius: 14, marginBottom: 14, backgroundColor: colors.accentFaint, justifyContent: "center", alignItems: "center" },
   cardBody: { gap: 9 },
   status: { flexDirection: "row", gap: 6, alignItems: "center" },
   statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.success },

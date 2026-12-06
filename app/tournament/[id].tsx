@@ -9,7 +9,7 @@ import { Eyebrow, PageHeading, Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
 import { fetchTournaments, useEventMatches } from "@/lib/queries";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 import { goBackOrReplace } from "@/lib/navigation";
 import { useAuth } from "@/lib/auth";
 
@@ -20,6 +20,8 @@ function dateLabel(date?: string | null) {
 }
 
 export default function TournamentDetailsScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { status, player } = useAuth();
   const query = useQuery({
@@ -108,6 +110,7 @@ export default function TournamentDetailsScreen() {
 }
 
 function Info({ icon, label, value, last = false }: { icon: React.ReactNode; label: string; value: string; last?: boolean }) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.infoRow, !last && styles.infoBorder]}>
       {icon}<View style={styles.infoCopy}><Text style={styles.infoLabel}>{label}</Text><Text style={styles.infoValue}>{value}</Text></View>
@@ -115,7 +118,7 @@ function Info({ icon, label, value, last = false }: { icon: React.ReactNode; lab
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   back: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 17, minHeight: 35 },
   backText: { color: colors.accent, fontSize: 9, fontWeight: "900", letterSpacing: 1.3 },

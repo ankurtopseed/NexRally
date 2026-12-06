@@ -29,7 +29,7 @@ import {
   PendingPayment,
   RegistrationCheckout,
 } from "@/lib/registration";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 import { TournamentCategory } from "@/lib/types";
 
 type PartnerDraft = { name: string; email: string; mobile_number: string };
@@ -79,6 +79,8 @@ function validateSelection(
 }
 
 export default function RegisterTournamentScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { status, player } = useAuth();
   const queryClient = useQueryClient();
@@ -437,6 +439,7 @@ function Field({
   keyboardType?: "default" | "email-address" | "phone-pad";
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
 }) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -454,6 +457,7 @@ function Field({
 }
 
 function CaptainChoice({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable accessibilityRole="radio" accessibilityState={{ checked: selected }} onPress={onPress} style={styles.captainChoice}>
       <View style={[styles.radio, selected && styles.radioSelected]} />
@@ -462,7 +466,7 @@ function CaptainChoice({ label, selected, onPress }: { label: string; selected: 
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 38 },
   muted: { color: colors.textMuted, fontSize: 13 },
   body: { color: colors.textMuted, fontSize: 12, lineHeight: 19 },

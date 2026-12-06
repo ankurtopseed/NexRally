@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest, authedRequest, getApiBaseUrl, optionallyAuthedRequest } from "@/lib/api";
 import { BackendEvent, BackendMatch, BackendPhotoGroup, BackendRanking, CurrentUser, imageUrl, mapEvent, mapPhotos, mapPlayer, mapRanking } from "@/lib/backend";
-import { Announcement, EventStatus, LeagueStats, OrganisationOption, OrganisationPackageOrder, SiteSettings, Sponsor } from "@/lib/types";
+import { Announcement, EventStatus, LeagueStats, OrganisationOption, OrganisationPackageOrder, SiteSettings } from "@/lib/types";
 import { parseMyRegistrations, parseMyTickets, parsePendingPayment } from "@/lib/registration";
 import { publishedDrawSchema } from "@/lib/draws";
 
@@ -156,15 +156,6 @@ export function useLeagueStats() {
 
 export function useSiteSettings() {
   return useQuery({ queryKey: ["site-settings"], queryFn: () => apiRequest<SiteSettings>("/api/public/settings") });
-}
-
-export function useSponsors() {
-  return useQuery({
-    queryKey: ["sponsors"],
-    queryFn: async () => (await apiRequest<Sponsor[]>("/api/public/sponsors")).map((item) => ({
-      ...item, image_url: imageUrl(item.image_url, getApiBaseUrl()),
-    })),
-  });
 }
 
 export function usePublicOrganisations() {

@@ -99,17 +99,8 @@ export type LeagueStats = {
 export type SiteSettings = {
   about_text?: string;
   contact_email?: string;
-};
-
-export type Sponsor = {
-  id: number;
-  kind: "sponsor" | "product";
-  name: string;
-  sponsor_name: string | null;
-  description: string | null;
-  image_url: string | null;
-  link_url: string | null;
-  featured: boolean;
+  instagram_url?: string;
+  youtube_url?: string;
 };
 
 export type OrganisationOption = {

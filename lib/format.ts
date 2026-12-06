@@ -12,3 +12,18 @@ export function normalizeList<T>(
   if (Array.isArray(response)) return response;
   return response?.items ?? response?.results ?? [];
 }
+
+// Mirrors the web SiteLayout role labels: a custom role name wins, otherwise
+// the account role maps to its display label.
+const roleLabels: Record<string, string> = {
+  user: "Player",
+  admin: "Tournament Admin",
+  super_admin: "Super Admin",
+  match_referee: "Match Referee",
+  umpire: "Umpire",
+  volunteer: "Volunteer",
+};
+
+export function formatRoleLabel(role?: string | null, customRoleName?: string | null): string {
+  return customRoleName || roleLabels[role ?? "user"] || "Player";
+}

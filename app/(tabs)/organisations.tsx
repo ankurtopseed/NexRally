@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { MapPin } from "lucide-react-native";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { Alert, Platform, StyleSheet, Text, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
 import { AppHeader } from "@/components/AppHeader";
@@ -12,11 +12,12 @@ import { authedRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { usePlayer, usePublicOrganisations } from "@/lib/queries";
 import { OrganisationOption } from "@/lib/types";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 type MembershipAction = { organisationId: number; join: boolean };
 
 export default function OrganisationsScreen() {
+  const styles = useThemedStyles(createStyles);
   const { status } = useAuth();
   const queryClient = useQueryClient();
   const organisationsQuery = usePublicOrganisations();
@@ -33,6 +34,10 @@ export default function OrganisationsScreen() {
   });
   const memberships = playerQuery.data?.organisations ?? [];
   const isVerifiedPlayer = status === "signedIn" && playerQuery.data?.is_verified === true;
+  // Web equivalent: /organisations/join requires a signed-in account and a
+  // verified email before memberships can change.
+  if (status === "loading") return null;
+  if (status !== "signedIn") return <Redirect href="/sign-in" />;
   const requestMembershipChange = (organisationId: number, join: boolean) => {
     if (join) {
       mutation.mutate({ organisationId, join });
@@ -52,17 +57,12 @@ export default function OrganisationsScreen() {
   return (
     <Screen scroll contentStyle={styles.content}>
       <AppHeader />
-      <PageHeading title="Organisations" subtitle="Find your league community and manage your active memberships." />
-      {status === "signedOut" ? (
-        <Panel style={styles.notice}>
-          <Text style={styles.noticeText}>Sign in with a verified player account to join an organisation.</Text>
-          <ActionButton title="SIGN IN" onPress={() => router.push("/sign-in")} />
-        </Panel>
-      ) : status === "signedIn" && playerQuery.isError ? (
+      <PageHeading title="Join an organisation" subtitle="Join your company's organisation to become eligible for its tournaments." />
+      {playerQuery.isError ? (
         <Panel><StateMessage title="Memberships unavailable" detail={playerQuery.error.message} onRetry={() => void playerQuery.refetch()} /></Panel>
-      ) : status === "signedIn" && !playerQuery.isLoading && !isVerifiedPlayer ? (
+      ) : !playerQuery.isLoading && !isVerifiedPlayer ? (
         <Panel style={styles.notice}>
-          <Text style={styles.noticeText}>Email verification and a player profile are required to join an organisation.</Text>
+          <Text style={styles.noticeText}>Verify your email first. Verify your account before joining an organisation.</Text>
         </Panel>
       ) : null}
       {mutation.isError ? <Text accessibilityRole="alert" style={styles.error}>{mutation.error.message}</Text> : null}
@@ -77,7 +77,10 @@ export default function OrganisationsScreen() {
               busy={mutation.isPending && mutation.variables?.organisationId === organisation.id}
               onMembershipChange={(join) => requestMembershipChange(organisation.id, join)}
             />
-          )) : <Panel><StateMessage title="No active organisations" detail="Check back when the league opens organisation registration." /></Panel>}
+          )) : <Panel style={styles.notice}>
+            <StateMessage title="No active organisations" detail="No active organisations are available yet. Register your company and buy the annual package to get started." />
+            <ActionButton title="REGISTER AN ORGANISATION" onPress={() => router.push("/organisation-package")} />
+          </Panel>}
     </Screen>
   );
 }
@@ -89,6 +92,8 @@ function OrganisationCard({ organisation, isMember, canManageMembership, busy, o
   busy: boolean;
   onMembershipChange: (join: boolean) => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const location = [organisation.city, organisation.state].filter(Boolean).join(", ");
   return (
     <Panel style={styles.card}>
@@ -113,7 +118,7 @@ function OrganisationCard({ organisation, isMember, canManageMembership, busy, o
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   notice: { gap: 12, marginBottom: 12 },
   noticeText: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },

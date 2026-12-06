@@ -10,7 +10,7 @@ import { Brand } from "@/components/Brand";
 import { FormField } from "@/components/FormField";
 import { Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
 import { goBackOrReplace } from "@/lib/navigation";
 import { apiRequest } from "@/lib/api";
@@ -22,6 +22,8 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function SignInScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { next, verify, reset } = useLocalSearchParams<{ next?: string | string[]; verify?: string | string[]; reset?: string | string[] }>();
   const { signIn } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -157,7 +159,7 @@ export default function SignInScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 40 },
   back: { flexDirection: "row", gap: 8, alignItems: "center", marginBottom: 26, paddingVertical: 8, alignSelf: "flex-start" },
   backText: { color: colors.textMuted, fontSize: 10, letterSpacing: 1.4, fontWeight: "800" },

@@ -1,5 +1,6 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Redirect } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
@@ -10,7 +11,7 @@ import { StateMessage } from "@/components/StateMessage";
 import { authedRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useVolunteerEvents, VolunteerEvent } from "@/lib/queries";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 type ScanAction = "check-in" | "redeem-coupon";
 type ScanResult = {
@@ -24,7 +25,9 @@ type ScanResult = {
 };
 
 export default function VolunteerScreen() {
-  const { player } = useAuth();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const { status, player } = useAuth();
   const queryClient = useQueryClient();
   const canVolunteer = player?.role === "volunteer" || player?.role === "super_admin";
   const eventsQuery = useVolunteerEvents(canVolunteer);
@@ -79,14 +82,11 @@ export default function VolunteerScreen() {
     scanMutation.mutate({ scanCode: scanCode.trim(), scanAction: action });
   };
 
+  if (status === "loading") return null;
+  // Web equivalent: /volunteer redirects non-volunteers to "/" (which lands
+  // signed-in users on their profile).
   if (!canVolunteer) {
-    return (
-      <Screen scroll contentStyle={styles.content}>
-        <AppHeader />
-        <PageHeading title="Volunteer check-in" subtitle="This workflow is available only to assigned event volunteers." />
-        <Panel><StateMessage title="Volunteer access required" detail="Sign in with a volunteer account assigned to an event." /></Panel>
-      </Screen>
-    );
+    return <Redirect href={status === "signedIn" ? "/(tabs)/profile" : "/(tabs)/home"} />;
   }
 
   return (
@@ -146,7 +146,7 @@ export default function VolunteerScreen() {
             autoCorrect={false}
             style={styles.input}
             placeholder={action === "check-in" ? "Attendee email, phone or scanned code" : "Paste scanned food-coupon code"}
-            placeholderTextColor="#71869B"
+            placeholderTextColor={colors.placeholder}
             accessibilityLabel={action === "check-in" ? "Attendee email, phone or QR code" : "Food coupon code"}
           />
           <ActionButton title={action === "check-in" ? "CHECK IN ATTENDEE" : "REDEEM COUPON"} onPress={() => scan(code)} loading={scanMutation.isPending} disabled={!code.trim() || (action === "check-in" && !canCheckIn)} />
@@ -158,7 +158,7 @@ export default function VolunteerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   eventList: { gap: 8, marginBottom: 14 },
   eventCard: { padding: 13, gap: 6 },
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.text, fontSize: 12, letterSpacing: 1, fontWeight: "900" },
   actionSwitch: { flexDirection: "row", gap: 8 },
   actionOption: { flex: 1, minHeight: 43, borderWidth: 1, borderColor: colors.border, borderRadius: 11, alignItems: "center", justifyContent: "center", paddingHorizontal: 7 },
-  actionOptionSelected: { borderColor: colors.accent, backgroundColor: "#00BFFF12" },
+  actionOptionSelected: { borderColor: colors.accent, backgroundColor: colors.accentFaint },
   actionLabel: { color: colors.textMuted, fontSize: 8, fontWeight: "900", textAlign: "center" },
   actionLabelSelected: { color: colors.accent },
   cameraFrame: { height: 280, borderRadius: 15, overflow: "hidden", backgroundColor: "#000" },

@@ -6,9 +6,13 @@ import { ArrowDownRight, ArrowRight } from "lucide-react-native";
 import { ActionButton } from "@/components/ActionButton";
 import { Brand } from "@/components/Brand";
 import { Screen } from "@/components/Screen";
-import { colors } from "@/lib/theme";
+import { darkColors } from "@/lib/theme";
 
 export default function WelcomeScreen() {
+  // This screen sits on a fixed dark photo treatment, so it always uses the
+  // dark palette regardless of the active theme.
+  const colors = darkColors;
+  const styles = welcomeStyles;
   const reducedMotion = useReducedMotion();
   const entering = reducedMotion ? undefined : FadeInDown.duration(550);
 
@@ -59,7 +63,7 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const welcomeStyles = ((colors: typeof darkColors) => StyleSheet.create({
   content: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 16 },
   top: { zIndex: 2, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   topLabel: { color: colors.textMuted, fontSize: 9, letterSpacing: 1.6, fontWeight: "700" },
@@ -81,4 +85,4 @@ const styles = StyleSheet.create({
   signInAccent: { color: colors.accent },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, marginTop: 8 },
   footerText: { color: "#75899D", fontSize: 8, letterSpacing: 1.4 },
-});
+}))(darkColors);

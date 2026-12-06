@@ -1,6 +1,6 @@
 import { RefreshCw, WifiOff } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 export function StateMessage({
   title,
@@ -13,6 +13,8 @@ export function StateMessage({
   onRetry?: () => void;
   offline?: boolean;
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const Icon = offline ? WifiOff : RefreshCw;
   return (
     <View style={styles.container}>
@@ -28,13 +30,13 @@ export function StateMessage({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: { alignItems: "center", paddingVertical: 28, paddingHorizontal: 18 },
   icon: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#00BFFF18",
+    backgroundColor: colors.accentSoft,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 13,

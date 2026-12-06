@@ -10,13 +10,15 @@ import { FormField } from "@/components/FormField";
 import { Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
 import { apiRequest } from "@/lib/api";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 import { goBackOrReplace } from "@/lib/navigation";
 
 const schema = z.object({ email: z.email("Enter a valid email address.") });
 type FormData = z.infer<typeof schema>;
 
 export default function ForgotPasswordScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<FormData>({
@@ -57,7 +59,7 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 40 },
   back: { flexDirection: "row", gap: 8, alignItems: "center", marginBottom: 26, paddingVertical: 8, alignSelf: "flex-start" },
   backText: { color: colors.textMuted, fontSize: 10, letterSpacing: 1.4, fontWeight: "800" },

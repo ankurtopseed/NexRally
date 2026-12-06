@@ -1,13 +1,22 @@
 import { Tabs } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useThemedStyles } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
 
 export default function TabLayout() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
-  const { player } = useAuth();
-  const canVolunteer = player?.role === "volunteer" || player?.role === "super_admin";
+  const { status, player } = useAuth();
+  // Mirrors the web SiteLayout nav: Home/About only for signed-out visitors,
+  // Organisations for organisation admins, Join organisation for other signed-in
+  // users, Volunteer check-in for volunteers/super admins and announcement
+  // administration for super admins.
+  const signedIn = status === "signedIn";
+  const showPublicPages = status === "signedOut" || status === "error";
+  const isOrganisationAdmin = signedIn && player?.is_organisation_admin === true;
+  const canVolunteer = signedIn && (player?.role === "volunteer" || player?.role === "super_admin");
+  const isAdmin = signedIn && (player?.role === "admin" || player?.role === "super_admin");
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
@@ -32,23 +41,22 @@ export default function TabLayout() {
         </View>
       )}
     >
-      <Tabs.Screen name="home" options={{ title: "Home" }} />
-      <Tabs.Screen name="about" options={{ title: "About" }} />
+      <Tabs.Screen name="home" options={{ title: "Home", href: showPublicPages ? undefined : null }} />
+      <Tabs.Screen name="about" options={{ title: "About", href: showPublicPages ? undefined : null }} />
       <Tabs.Screen name="tournaments" options={{ title: "Events" }} />
-      <Tabs.Screen name="announcements" options={{ title: "News" }} />
-      <Tabs.Screen name="organisations" options={{ title: "Organisations" }} />
-      <Tabs.Screen name="package" options={{ title: "Package", href: player?.is_verified ? undefined : null }} />
-      <Tabs.Screen name="volunteer" options={{ title: "Check-in", href: canVolunteer ? undefined : null }} />
-      <Tabs.Screen name="admin-announcements" options={{ title: "Admin news", href: player?.role === "super_admin" ? undefined : null }} />
+      <Tabs.Screen name="announcements" options={{ title: "Announcements" }} />
       <Tabs.Screen name="rankings" options={{ title: "Rankings" }} />
       <Tabs.Screen name="gallery" options={{ title: "Gallery" }} />
-      <Tabs.Screen name="sponsors" options={{ title: "Sponsors" }} />
+      <Tabs.Screen name="dashboard" options={{ title: "Dashboard", href: isAdmin ? undefined : null }} />
+      <Tabs.Screen name="manage-organisations" options={{ title: "Organisations", href: isOrganisationAdmin ? undefined : null }} />
+      <Tabs.Screen name="organisations" options={{ title: "Join organisation", href: signedIn && !isOrganisationAdmin ? undefined : null }} />
+      <Tabs.Screen name="volunteer" options={{ title: "Volunteer check-in", href: canVolunteer ? undefined : null }} />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />
     </Tabs>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   bar: { backgroundColor: colors.backgroundAlt, borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 8 },
   items: { paddingHorizontal: 10, gap: 5, alignItems: "center" },
   item: { paddingHorizontal: 14, paddingVertical: 11, borderRadius: 10 },

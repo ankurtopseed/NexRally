@@ -6,12 +6,13 @@ import { PageHeading, Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
 import { useGallery } from "@/lib/queries";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useThemedStyles } from "@/lib/theme";
 
 const gap = 10;
 const tileWidth = (Dimensions.get("window").width - 44 - gap) / 2;
 
 export default function GalleryScreen() {
+  const styles = useThemedStyles(createStyles);
   const reduceMotion = useReducedMotion();
   const query = useGallery();
   return (
@@ -36,7 +37,7 @@ export default function GalleryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap },
   tile: { width: tileWidth, height: 165, borderRadius: 17, overflow: "hidden", backgroundColor: colors.surface },

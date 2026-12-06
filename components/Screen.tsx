@@ -1,7 +1,7 @@
 import { PropsWithChildren } from "react";
 import { ScrollView, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useThemedStyles } from "@/lib/theme";
 
 type Props = PropsWithChildren<{
   scroll?: boolean;
@@ -9,6 +9,7 @@ type Props = PropsWithChildren<{
 }>;
 
 export function Screen({ children, scroll = false, contentStyle }: Props) {
+  const styles = useThemedStyles(createStyles);
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       {scroll ? (
@@ -26,7 +27,7 @@ export function Screen({ children, scroll = false, contentStyle }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, paddingHorizontal: 22, paddingBottom: 28 },
 });

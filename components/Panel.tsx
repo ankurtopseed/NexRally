@@ -1,16 +1,19 @@
 import { PropsWithChildren } from "react";
 import { StyleSheet, Text, View, ViewStyle } from "react-native";
-import { colors, radius } from "@/lib/theme";
+import { radius, ThemeColors, useThemedStyles } from "@/lib/theme";
 
 export function Panel({ children, style }: PropsWithChildren<{ style?: ViewStyle }>) {
+  const styles = useThemedStyles(createStyles);
   return <View style={[styles.panel, style]}>{children}</View>;
 }
 
 export function Eyebrow({ children }: PropsWithChildren) {
+  const styles = useThemedStyles(createStyles);
   return <Text style={styles.eyebrow}>{children}</Text>;
 }
 
 export function PageHeading({ title, subtitle }: { title: string; subtitle?: string }) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.heading}>
       <Text style={styles.title}>{title}</Text>
@@ -19,7 +22,7 @@ export function PageHeading({ title, subtitle }: { title: string; subtitle?: str
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   panel: {
     backgroundColor: colors.surface,
     borderWidth: 1,

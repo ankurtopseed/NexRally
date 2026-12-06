@@ -6,9 +6,11 @@ import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { Brand } from "@/components/Brand";
 import { ActionButton } from "@/components/ActionButton";
 import { useAuth } from "@/lib/auth";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 export default function Index() {
+  const { scheme } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { status, error, restoreSession } = useAuth();
   const [minimumSplashComplete, setMinimumSplashComplete] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -29,7 +31,7 @@ export default function Index() {
   if (status === "loading" || !minimumSplashComplete) {
     return (
       <View style={styles.loading}>
-        <LinearGradient colors={["#0B2639", "#060D17"]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={scheme === "dark" ? ["#0B2639", "#060D17"] : ["#DCEBF7", "#F2F5F9"]} style={StyleSheet.absoluteFill} />
         <Animated.View entering={reducedMotion ? undefined : FadeIn.duration(450)} style={styles.brand}>
           <Brand />
           <View style={styles.ball} />
@@ -38,10 +40,10 @@ export default function Index() {
       </View>
     );
   }
-  return <Redirect href="/(tabs)/home" />;
+  return <Redirect href={status === "signedIn" ? "/(tabs)/profile" : "/(tabs)/home"} />;
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   loading: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   brand: { alignItems: "center", gap: 25 },
   ball: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, shadowColor: colors.accent, shadowOpacity: 0.9, shadowRadius: 14 },

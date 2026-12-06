@@ -7,9 +7,11 @@ import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
 import { formatDateLabel } from "@/lib/format";
 import { useAnnouncements } from "@/lib/queries";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 export default function AnnouncementsScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const query = useAnnouncements();
   return (
     <Screen scroll contentStyle={styles.content}>
@@ -33,7 +35,7 @@ export default function AnnouncementsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   card: { padding: 15, marginBottom: 12, gap: 10 },
   flyer: { width: "100%", height: 190, borderRadius: 13, backgroundColor: colors.backgroundAlt },

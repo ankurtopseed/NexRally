@@ -15,7 +15,7 @@ import { Screen } from "@/components/Screen";
 import { useAuth } from "@/lib/auth";
 import { goBackOrReplace } from "@/lib/navigation";
 import { usePublicOrganisations } from "@/lib/queries";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 const schema = z.object({
   first_name: z.string().trim().min(1, "First name is required."),
@@ -47,6 +47,8 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function SignUpScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { signUp } = useAuth();
   const organisations = usePublicOrganisations();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -182,11 +184,14 @@ export default function SignUpScreen() {
       <Pressable style={styles.footer} onPress={() => router.push("/sign-in")} accessibilityRole="button">
         <Text style={styles.footerText}>ALREADY REGISTERED? <Text style={styles.link}>SIGN IN</Text></Text>
       </Pressable>
+      <Pressable style={styles.footer} onPress={() => router.push("/organisation-package")} accessibilityRole="button">
+        <Text style={styles.footerText}>REGISTERING YOUR COMPANY WITH TTCL? <Text style={styles.link}>GET THE ANNUAL ORGANISATION PACKAGE</Text></Text>
+      </Pressable>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 40 },
   back: { flexDirection: "row", gap: 8, alignItems: "center", marginBottom: 26, paddingVertical: 8, alignSelf: "flex-start" },
   backText: { color: colors.textMuted, fontSize: 10, letterSpacing: 1.4, fontWeight: "800" },
@@ -199,8 +204,8 @@ const styles = StyleSheet.create({
   half: { flex: 1 },
   organisationPicker: { marginBottom: 15, gap: 8 },
   organisations: { gap: 8, paddingVertical: 2 },
-  organisationChoice: { minWidth: 105, minHeight: 44, justifyContent: "center", paddingHorizontal: 11, paddingVertical: 7, borderWidth: 1, borderColor: colors.border, borderRadius: 12, backgroundColor: "#0B1726" },
-  organisationChoiceSelected: { borderColor: colors.accent, backgroundColor: "#00BFFF1A" },
+  organisationChoice: { minWidth: 105, minHeight: 44, justifyContent: "center", paddingHorizontal: 11, paddingVertical: 7, borderWidth: 1, borderColor: colors.border, borderRadius: 12, backgroundColor: colors.inputBackground },
+  organisationChoiceSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   organisationName: { color: colors.textMuted, fontSize: 10, fontWeight: "800" },
   organisationNameSelected: { color: colors.accentBright },
   organisationLocation: { color: colors.textMuted, fontSize: 9, marginTop: 3 },
@@ -212,8 +217,8 @@ const styles = StyleSheet.create({
   fieldLabel: { color: colors.text, fontSize: 11, letterSpacing: 0.6, fontWeight: "800", marginTop: 2, marginBottom: 10 },
   choiceRow: { flexDirection: "row", gap: 9, marginBottom: 17 },
   categories: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 18 },
-  choice: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 13, backgroundColor: "#0B1726" },
-  choiceSelected: { borderColor: colors.accent, backgroundColor: "#00BFFF1A" },
+  choice: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 13, backgroundColor: colors.inputBackground },
+  choiceSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   choiceText: { color: colors.textMuted, fontSize: 9, fontWeight: "800", letterSpacing: 0.7 },
   choiceTextSelected: { color: colors.accentBright },
   terms: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 16 },

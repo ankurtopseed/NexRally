@@ -7,9 +7,10 @@ import { Eyebrow, PageHeading, Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
 import { useDefaultRankingScope, useRankingCategories, useRankingOrganisations, useRankings } from "@/lib/queries";
-import { colors } from "@/lib/theme";
+import { ThemeColors, useThemedStyles } from "@/lib/theme";
 
 export default function RankingsScreen() {
+  const styles = useThemedStyles(createStyles);
   const scopeQuery = useDefaultRankingScope();
   const organisationsQuery = useRankingOrganisations();
   const categoriesQuery = useRankingCategories();
@@ -83,6 +84,7 @@ export default function RankingsScreen() {
 }
 
 function FilterChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: selected }} style={[styles.chip, selected && styles.chipSelected]}>
       <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
@@ -90,14 +92,14 @@ function FilterChip({ label, selected, onPress }: { label: string; selected: boo
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   filters: { padding: 13, marginBottom: 18, gap: 8 },
   filterLabel: { color: colors.textMuted, fontSize: 8, letterSpacing: 1.2, fontWeight: "900", marginTop: 3 },
   filterError: { color: colors.danger, fontSize: 10 },
   chips: { gap: 7, paddingVertical: 2 },
   chip: { minHeight: 34, justifyContent: "center", paddingHorizontal: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 10 },
-  chipSelected: { borderColor: colors.accent, backgroundColor: "#00BFFF12" },
+  chipSelected: { borderColor: colors.accent, backgroundColor: colors.accentFaint },
   chipText: { color: colors.textMuted, fontSize: 9, fontWeight: "800" },
   chipTextSelected: { color: colors.accent },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },

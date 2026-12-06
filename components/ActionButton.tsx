@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, ViewStyle } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
-import { colors, radius } from "@/lib/theme";
+import { radius, ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 type Props = {
   title: string;
@@ -19,6 +19,8 @@ export function ActionButton({
   disabled = false,
   style,
 }: Props) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const reduceMotion = useReducedMotion();
   return (
     <Pressable
@@ -44,7 +46,7 @@ export function ActionButton({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   button: {
     minHeight: 54,
     borderRadius: radius.medium,
@@ -54,7 +56,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   primary: { backgroundColor: colors.accent, borderColor: colors.accent },
-  secondary: { backgroundColor: "#102033CC", borderColor: colors.border },
+  secondary: { backgroundColor: colors.surfaceOverlay, borderColor: colors.border },
   quiet: { backgroundColor: "transparent", borderColor: "transparent" },
   text: { color: colors.background, fontSize: 14, fontWeight: "900", letterSpacing: 1.2 },
   secondaryText: { color: colors.text, fontWeight: "700" },
