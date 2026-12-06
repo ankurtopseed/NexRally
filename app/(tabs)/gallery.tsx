@@ -18,7 +18,9 @@ export default function GalleryScreen() {
   const reduceMotion = useReducedMotion();
   const query = useGallery();
   const { width } = useWindowDimensions();
-  const tileWidth = Math.max(120, (width - 44 - gap) / 2);
+  const padding = width < 380 ? 28 : width < 768 ? 40 : 64;
+  const columns = width >= 960 ? 3 : 2;
+  const tileWidth = Math.floor((Math.min(width,1240) - padding - gap * (columns - 1)) / columns);
   const [index, setIndex] = useState<number | null>(null);
   const items = query.data ?? [];
   const current = index !== null ? items[index] : null;
@@ -60,7 +62,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   tall: { height: 210 },
   image: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, width: "100%", height: "100%" },
   caption: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 10, paddingVertical: 9, backgroundColor: "#060D17CC" },
-  captionText: { color: '#FFFFFF', fontSize: 10, fontWeight: "700" },
+  captionText: { color: '#FFFFFF', fontSize: 12, fontWeight: "700" },
   viewer:{flex:1,backgroundColor:'#060D17',padding:18,paddingTop:50,paddingBottom:28,gap:12},
   viewerCaption:{color:'#FFFFFF',textAlign:'center'},
   muted: { color: colors.textMuted, fontSize: 12 },

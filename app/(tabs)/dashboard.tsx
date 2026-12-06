@@ -121,7 +121,7 @@ export default function DashboardScreen() {
       {groups.map((group) => (
         <View key={group} style={styles.moduleGroup}>
           <Text style={styles.groupLabel}>{group.toUpperCase()}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.moduleRow}>
+          <ScrollView horizontal style={{flexGrow:0,flexShrink:0}} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.moduleRow}>
             {modules.filter((item) => item.group === group).map((item) => (
               <Pressable key={item.id} accessibilityRole="tab" accessibilityState={{ selected: item.id === module.id }}
                 onPress={() => setModuleId(item.id)} style={[styles.moduleChip, item.id === module.id && styles.moduleChipActive]}>
@@ -431,11 +431,11 @@ function SettingsField({ label, value, onChange, multiline = false }: {
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   moduleGroup: { marginBottom: 10 },
-  groupLabel: { color: colors.textMuted, fontSize: 8, letterSpacing: 1.3, fontWeight: "900", marginBottom: 6 },
+  groupLabel: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.3, fontWeight: "900", marginBottom: 6 },
   moduleRow: { gap: 7, paddingRight: 10 },
   moduleChip: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.backgroundAlt },
   moduleChipActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  moduleChipLabel: { color: colors.textMuted, fontSize: 10, fontWeight: "700" },
+  moduleChipLabel: { color: colors.textMuted, fontSize: 12, fontWeight: "700" },
   moduleChipLabelActive: { color: colors.accent },
   moduleBody: { marginTop: 12 },
   panel: { gap: 11, marginBottom: 12 },
@@ -443,25 +443,25 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   totalsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 12 },
   totalCard: { width: "48%", minHeight: 82, padding: 13, justifyContent: "space-between", flexGrow: 1 },
   totalValue: { color: colors.text, fontSize: 23, fontWeight: "900" },
-  totalLabel: { color: colors.textMuted, fontSize: 8, letterSpacing: 1.1, fontWeight: "800" },
+  totalLabel: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.1, fontWeight: "800" },
   listRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, paddingVertical: 5 },
   listRowTitle: { color: colors.text, fontSize: 13, fontWeight: "700", flexShrink: 1 },
-  listRowValue: { color: colors.textMuted, fontSize: 11, fontWeight: "700" },
-  body: { color: colors.textMuted, fontSize: 11, lineHeight: 17 },
-  hint: { color: colors.textMuted, fontSize: 10, lineHeight: 16, marginTop: 10 },
-  verified: { color: colors.success, fontSize: 8, letterSpacing: 1, fontWeight: "900" },
-  unverified: { color: colors.warning, fontSize: 8, letterSpacing: 1, fontWeight: "900" },
-  statusLabel: { color: colors.accent, fontSize: 8, letterSpacing: 1, fontWeight: "900" },
+  listRowValue: { color: colors.textMuted, fontSize: 12, fontWeight: "700" },
+  body: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
+  hint: { color: colors.textMuted, fontSize: 12, lineHeight: 16, marginTop: 10 },
+  verified: { color: colors.success, fontSize: 12, letterSpacing: 1, fontWeight: "900" },
+  unverified: { color: colors.warning, fontSize: 12, letterSpacing: 1, fontWeight: "900" },
+  statusLabel: { color: colors.accent, fontSize: 12, letterSpacing: 1, fontWeight: "900" },
   search: { minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, color: colors.text, backgroundColor: colors.inputBackground, marginBottom: 11 },
   pager: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 4 },
   pagerButton: { minHeight: 40, paddingHorizontal: 12 },
-  pagerLabel: { color: colors.textMuted, fontSize: 9, letterSpacing: 1, fontWeight: "900" },
+  pagerLabel: { color: colors.textMuted, fontSize: 12, letterSpacing: 1, fontWeight: "900" },
   reviewActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
   reviewButton: { minHeight: 42, paddingHorizontal: 12, flexGrow: 1 },
   field: { gap: 6 },
-  fieldLabel: { color: colors.textMuted, fontSize: 8, letterSpacing: 1, fontWeight: "800" },
+  fieldLabel: { color: colors.textMuted, fontSize: 12, letterSpacing: 1, fontWeight: "800" },
   input: { minHeight: 44, borderRadius: 11, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 11, color: colors.text, backgroundColor: colors.inputBackground },
   multiline: { minHeight: 100, textAlignVertical: "top", paddingVertical: 10 },
-  error: { color: colors.danger, fontSize: 11, lineHeight: 17, marginBottom: 8 },
-  success: { color: colors.success, fontSize: 11, lineHeight: 17 },
+  error: { color: colors.danger, fontSize: 12, lineHeight: 17, marginBottom: 8 },
+  success: { color: colors.success, fontSize: 12, lineHeight: 17 },
 });

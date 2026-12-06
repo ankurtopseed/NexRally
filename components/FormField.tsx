@@ -70,7 +70,7 @@ export function FormField<T extends FieldValues>({
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   group: { gap: 8, marginBottom: 16 },
-  label: { color: colors.text, fontSize: 12, fontWeight: "700" },
+  label: { color: colors.text, fontSize: 14, fontWeight: "700" },
   inputFrame: {
     minHeight: 52,
     flexDirection: "row",
@@ -82,6 +82,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: 15,
   },
   inputError: { borderColor: colors.danger },
-  input: { flex: 1, color: colors.text, fontSize: 14, paddingVertical: 12 },
-  error: { color: colors.danger, fontSize: 11 },
+  input: { flex: 1, color: colors.text, fontSize: 16, paddingVertical: 12 },
+  error: { color: colors.danger, fontSize: 13 },
 });

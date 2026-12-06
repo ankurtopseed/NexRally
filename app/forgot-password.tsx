@@ -62,9 +62,9 @@ export default function ForgotPasswordScreen() {
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 40 },
   back: { flexDirection: "row", gap: 8, alignItems: "center", marginBottom: 26, paddingVertical: 8, alignSelf: "flex-start" },
-  backText: { color: colors.textMuted, fontSize: 10, letterSpacing: 1.4, fontWeight: "800" },
+  backText: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.4, fontWeight: "800" },
   intro: { marginTop: 55, marginBottom: 25 },
-  eyebrow: { color: colors.accent, fontSize: 10, fontWeight: "800", letterSpacing: 2 },
+  eyebrow: { color: colors.accent, fontSize: 12, fontWeight: "800", letterSpacing: 2 },
   title: { color: colors.text, fontSize: 34, lineHeight: 39, fontWeight: "900", marginTop: 10 },
   subtitle: { color: colors.textMuted, fontSize: 14, lineHeight: 21, marginTop: 10 },
   form: { padding: 18 },

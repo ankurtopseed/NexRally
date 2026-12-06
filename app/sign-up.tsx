@@ -133,7 +133,7 @@ export default function SignUpScreen() {
         <FormField control={control} name="company_name" label="COMPANY / BUSINESS" placeholder="Your company name" autoCapitalize="words" />
         <View style={styles.organisationPicker}>
           <Text style={styles.fieldLabel}>JOIN AN ACTIVE ORGANISATION (OPTIONAL)</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.organisations}>
+          <ScrollView horizontal style={{flexGrow:0,flexShrink:0}} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.organisations}>
             {[{ id: "", name: "Join later" }, ...(organisations.data ?? [])].map((organisation) => {
               const selected = watch("organisation_id") === String(organisation.id);
               return (
@@ -194,9 +194,9 @@ export default function SignUpScreen() {
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 40 },
   back: { flexDirection: "row", gap: 8, alignItems: "center", marginBottom: 26, paddingVertical: 8, alignSelf: "flex-start" },
-  backText: { color: colors.textMuted, fontSize: 10, letterSpacing: 1.4, fontWeight: "800" },
+  backText: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.4, fontWeight: "800" },
   intro: { marginTop: 32, marginBottom: 22 },
-  eyebrow: { color: colors.accent, fontSize: 10, fontWeight: "800", letterSpacing: 2 },
+  eyebrow: { color: colors.accent, fontSize: 12, fontWeight: "800", letterSpacing: 2 },
   title: { color: colors.text, fontSize: 30, lineHeight: 35, fontWeight: "900", marginTop: 10 },
   subtitle: { color: colors.textMuted, fontSize: 13, marginTop: 9 },
   form: { padding: 16 },
@@ -206,28 +206,28 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   organisations: { gap: 8, paddingVertical: 2 },
   organisationChoice: { minWidth: 105, minHeight: 44, justifyContent: "center", paddingHorizontal: 11, paddingVertical: 7, borderWidth: 1, borderColor: colors.border, borderRadius: 12, backgroundColor: colors.inputBackground },
   organisationChoiceSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  organisationName: { color: colors.textMuted, fontSize: 10, fontWeight: "800" },
+  organisationName: { color: colors.textMuted, fontSize: 12, fontWeight: "800" },
   organisationNameSelected: { color: colors.accentBright },
-  organisationLocation: { color: colors.textMuted, fontSize: 9, marginTop: 3 },
+  organisationLocation: { color: colors.textMuted, fontSize: 12, marginTop: 3 },
   hint: { color: colors.textMuted, fontSize: 11 },
   photoButton: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 13, paddingHorizontal: 12, marginBottom: 14 },
   photoPreview: { width: 36, height: 36, borderRadius: 18 },
-  photoText: { color: colors.textMuted, fontSize: 11, flex: 1 },
+  photoText: { color: colors.textMuted, fontSize: 12, flex: 1 },
   error: { color: colors.danger, fontSize: 12, lineHeight: 18, marginBottom: 12 },
-  fieldLabel: { color: colors.text, fontSize: 11, letterSpacing: 0.6, fontWeight: "800", marginTop: 2, marginBottom: 10 },
+  fieldLabel: { color: colors.text, fontSize: 12, letterSpacing: 0.6, fontWeight: "800", marginTop: 2, marginBottom: 10 },
   choiceRow: { flexDirection: "row", gap: 9, marginBottom: 17 },
   categories: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 18 },
   choice: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 13, backgroundColor: colors.inputBackground },
   choiceSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  choiceText: { color: colors.textMuted, fontSize: 9, fontWeight: "800", letterSpacing: 0.7 },
+  choiceText: { color: colors.textMuted, fontSize: 12, fontWeight: "800", letterSpacing: 0.7 },
   choiceTextSelected: { color: colors.accentBright },
   terms: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 16 },
   checkbox: { width: 21, height: 21, borderRadius: 6, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   checkboxActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  termsText: { flex: 1, color: colors.textMuted, fontSize: 11, lineHeight: 17 },
+  termsText: { flex: 1, color: colors.textMuted, fontSize: 12, lineHeight: 17 },
   link: { color: colors.accent, fontWeight: "800" },
   success: { color: colors.success, fontSize: 12, lineHeight: 18, marginBottom: 12 },
   submit: { marginTop: 5 },
   footer: { alignItems: "center", marginTop: 25, paddingVertical: 12 },
-  footerText: { color: colors.textMuted, fontSize: 10, letterSpacing: 1, fontWeight: "700" },
+  footerText: { color: colors.textMuted, fontSize: 12, letterSpacing: 1, fontWeight: "700" },
 });

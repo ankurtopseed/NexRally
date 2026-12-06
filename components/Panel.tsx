@@ -1,8 +1,8 @@
 import { PropsWithChildren } from "react";
-import { StyleSheet, Text, View, ViewStyle } from "react-native";
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { radius, ThemeColors, useThemedStyles } from "@/lib/theme";
 
-export function Panel({ children, style }: PropsWithChildren<{ style?: ViewStyle }>) {
+export function Panel({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   const styles = useThemedStyles(createStyles);
   return <View style={[styles.panel, style]}>{children}</View>;
 }
@@ -27,17 +27,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.large,
+    borderRadius: radius.medium,
     padding: 18,
   },
   eyebrow: {
     color: colors.accent,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "800",
     letterSpacing: 1.8,
     textTransform: "uppercase",
   },
   heading: { gap: 7, marginBottom: 20 },
-  title: { color: colors.text, fontSize: 27, fontWeight: "800", letterSpacing: -0.5 },
-  subtitle: { color: colors.textMuted, fontSize: 14, lineHeight: 21 },
+  title: { color: colors.text, fontSize: 30, fontWeight: "800", letterSpacing: -0.7 },
+  subtitle: { color: colors.textMuted, fontSize: 15, lineHeight: 23 },
 });
