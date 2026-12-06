@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemeColors, useThemedStyles } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
+import { canManageOrganisations, canMatchDesk } from "@/lib/workspaces";
 
 export default function TabLayout() {
   const styles = useThemedStyles(createStyles);
@@ -14,9 +15,11 @@ export default function TabLayout() {
   // administration for super admins.
   const signedIn = status === "signedIn";
   const showPublicPages = status === "signedOut" || status === "error";
-  const isOrganisationAdmin = signedIn && player?.is_organisation_admin === true;
+  const isOrganisationAdmin = signedIn && canManageOrganisations(player);
   const canVolunteer = signedIn && (player?.role === "volunteer" || player?.role === "super_admin");
   const isAdmin = signedIn && (player?.role === "admin" || player?.role === "super_admin");
+  // Keep four quick destinations; the header drawer exposes the complete role-aware menu.
+  const allowed = new Set(["tournaments", "rankings", "profile", ...(showPublicPages ? ["home"] : isAdmin ? ["dashboard"] : signedIn && canMatchDesk(player) ? ["match-desk"] : ["mini-tournaments"])]);
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
@@ -24,6 +27,7 @@ export default function TabLayout() {
         <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.items}>
             {state.routes.map((route, index) => {
+              if (!allowed.has(route.name)) return null;
               const selected = state.index === index;
               const label = descriptors[route.key].options.title ?? route.name;
               return (
@@ -51,6 +55,8 @@ export default function TabLayout() {
       <Tabs.Screen name="manage-organisations" options={{ title: "Organisations", href: isOrganisationAdmin ? undefined : null }} />
       <Tabs.Screen name="organisations" options={{ title: "Join organisation", href: signedIn && !isOrganisationAdmin ? undefined : null }} />
       <Tabs.Screen name="volunteer" options={{ title: "Volunteer check-in", href: canVolunteer ? undefined : null }} />
+      <Tabs.Screen name="match-desk" options={{ title: "Match desk", href: signedIn && canMatchDesk(player) ? undefined : null }} />
+      <Tabs.Screen name="mini-tournaments" options={{ title: "Mini tournaments", href: signedIn ? undefined : null }} />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />
     </Tabs>
   );
