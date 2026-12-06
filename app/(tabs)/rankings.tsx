@@ -32,14 +32,14 @@ export default function RankingsScreen() {
       <PageHeading title="Rankings" subtitle="Every point tells a story. See where the league stands." />
       <Panel style={styles.filters}>
         <Text style={styles.filterLabel}>RANKING YEAR</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        <ScrollView horizontal style={{flexGrow:0,flexShrink:0}} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {years.map((option) => (
             <FilterChip key={option} label={String(option)} selected={effectiveYear === option} onPress={() => setYear(option)} />
           ))}
         </ScrollView>
         <Text style={styles.filterLabel}>ORGANISATION</Text>
         {organisationsQuery.isError ? <Text style={styles.filterError}>{organisationsQuery.error.message}</Text> : null}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        <ScrollView horizontal style={{flexGrow:0,flexShrink:0}} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           <FilterChip label="All" selected={effectiveOrganisation == null} onPress={() => setOrganisationId(null)} />
           {(organisationsQuery.data ?? []).map((organisation) => (
             <FilterChip key={organisation.id} label={organisation.name} selected={effectiveOrganisation === organisation.id} onPress={() => setOrganisationId(organisation.id)} />
@@ -47,7 +47,7 @@ export default function RankingsScreen() {
         </ScrollView>
         <Text style={styles.filterLabel}>CATEGORY</Text>
         {categoriesQuery.isError ? <Text style={styles.filterError}>{categoriesQuery.error.message}</Text> : null}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        <ScrollView horizontal style={{flexGrow:0,flexShrink:0}} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           <FilterChip label="All" selected={effectiveCategory == null} onPress={() => setCategoryId(null)} />
           {(categoriesQuery.data ?? []).map((category) => (
             <FilterChip key={category.id} label={category.name} selected={effectiveCategory === category.id} onPress={() => setCategoryId(category.id)} />
@@ -95,27 +95,27 @@ function FilterChip({ label, selected, onPress }: { label: string; selected: boo
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
   filters: { padding: 13, marginBottom: 18, gap: 8 },
-  filterLabel: { color: colors.textMuted, fontSize: 8, letterSpacing: 1.2, fontWeight: "900", marginTop: 3 },
+  filterLabel: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.2, fontWeight: "900", marginTop: 3 },
   filterError: { color: colors.danger, fontSize: 10 },
   chips: { gap: 7, paddingVertical: 2 },
   chip: { minHeight: 34, justifyContent: "center", paddingHorizontal: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 10 },
   chipSelected: { borderColor: colors.accent, backgroundColor: colors.accentFaint },
-  chipText: { color: colors.textMuted, fontSize: 9, fontWeight: "800" },
+  chipText: { color: colors.textMuted, fontSize: 12, fontWeight: "800" },
   chipTextSelected: { color: colors.accent },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  count: { color: colors.textMuted, fontSize: 9, letterSpacing: 1.2, fontWeight: "700" },
+  count: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.2, fontWeight: "700" },
   list: { paddingHorizontal: 13, paddingVertical: 6 },
   columnHead: { height: 38, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  columnLabel: { color: colors.textMuted, fontSize: 8, letterSpacing: 1.2, fontWeight: "800" },
+  columnLabel: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.2, fontWeight: "800" },
   row: { minHeight: 59, flexDirection: "row", alignItems: "center", gap: 9 },
   rowBorder: { borderTopWidth: 1, borderTopColor: colors.border },
-  rank: { width: 24, color: colors.textMuted, fontSize: 11, fontWeight: "900" },
+  rank: { width: 24, color: colors.textMuted, fontSize: 12, fontWeight: "900" },
   topRank: { color: colors.accent },
   avatar: { width: 31, height: 31, borderRadius: 16, backgroundColor: colors.backgroundAlt },
   avatarFallback: { width: 31, height: 31, borderRadius: 16, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
   avatarText: { color: colors.accent, fontWeight: "800", fontSize: 12 },
-  player: { flex: 1, color: colors.text, fontSize: 11, fontWeight: "700" },
-  points: { color: colors.text, fontSize: 11, fontWeight: "900", minWidth: 42, textAlign: "right" },
+  player: { flex: 1, color: colors.text, fontSize: 12, fontWeight: "700" },
+  points: { color: colors.text, fontSize: 12, fontWeight: "900", minWidth: 42, textAlign: "right" },
   muted: { color: colors.textMuted, fontSize: 12 },
-  footnote: { color: colors.textMuted, fontSize: 10, lineHeight: 16, marginTop: 14, textAlign: "center" },
+  footnote: { color: colors.textMuted, fontSize: 12, lineHeight: 16, marginTop: 14, textAlign: "center" },
 });

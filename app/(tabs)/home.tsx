@@ -1,12 +1,12 @@
 import { Redirect, router } from "expo-router";
 import { Image } from "expo-image";
-import { ArrowRight, CalendarDays, MapPin, Trophy } from "lucide-react-native";
+import { ArrowRight, CalendarDays, MapPin, Trophy, Users, Building2 } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { ActionButton } from "@/components/ActionButton";
 import { AppHeader } from "@/components/AppHeader";
-import { Eyebrow, PageHeading, Panel } from "@/components/Panel";
+import { Eyebrow, Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
 import { useLeagueStats, usePlayer, useRankings, useTournaments } from "@/lib/queries";
@@ -18,6 +18,8 @@ import { Tournament } from "@/lib/types";
 export default function HomeScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const wide = width >= 768;
   const { status } = useAuth();
   const playerQuery = usePlayer(status === "signedIn");
   const leagueStats = useLeagueStats();
@@ -35,23 +37,20 @@ export default function HomeScreen() {
   return (
     <Screen scroll contentStyle={styles.content}>
       <AppHeader name={displayName} />
-      <View style={styles.greeting}>
-        <Text style={styles.greetingText}>{displayName ? "GOOD TO SEE YOU," : "WELCOME TO"}</Text>
-        <Text style={styles.name}>{displayName?.toUpperCase() ?? "TTCL"}<Text style={styles.period}>.</Text></Text>
-      </View>
-      <HeroCard onPress={() => router.push("/(tabs)/tournaments")} />
+      <HeroCard onPress={() => router.push("/(tabs)/tournaments")} wide={wide} />
 
       <View style={styles.sectionHeader}>
         <View><Eyebrow>THE LEAGUE, SO FAR</Eyebrow><Text style={styles.sectionTitle}>At a glance</Text></View>
       </View>
       {leagueStats.isError ? <Panel><StateMessage title="League stats unavailable" detail={leagueStats.error.message} onRetry={() => void leagueStats.refetch()} /></Panel> :
         <View style={styles.statsGrid}>
-          <Stat label="EVENTS CONDUCTED" value={leagueStats.data?.events_conducted} icon="trophy" />
-          <Stat label="REGISTERED PLAYERS" value={leagueStats.data?.registered_players} />
-          <Stat label="ORGANISATIONS" value={leagueStats.data?.organisations} />
-          <Stat label="TOURNAMENTS COMPLETED" value={leagueStats.data?.tournaments_completed} />
+          <Stat label="Events conducted" value={leagueStats.data?.events_conducted} Icon={CalendarDays} wide={wide} />
+          <Stat label="Registered players" value={leagueStats.data?.registered_players} Icon={Users} wide={wide} />
+          <Stat label="Organisations" value={leagueStats.data?.organisations} Icon={Building2} wide={wide} />
+          <Stat label="Tournaments completed" value={leagueStats.data?.tournaments_completed} Icon={Trophy} wide={wide} />
         </View>}
 
+      <View style={[styles.lowerGrid,wide && {flexDirection:'row'}]}><View style={styles.lowerColumn}>
       <View style={styles.sectionHeader}>
         <View><Eyebrow>ON THE CALENDAR</Eyebrow><Text style={styles.sectionTitle}>Upcoming tournaments</Text></View>
         <Pressable onPress={() => router.push("/(tabs)/tournaments")} accessibilityRole="button">
@@ -63,7 +62,7 @@ export default function HomeScreen() {
           firstTournament ? <TournamentCard item={firstTournament} onPress={() => router.push(`/tournament/${firstTournament.id}`)} /> :
             <Panel><Text style={styles.muted}>No upcoming tournaments right now. Check back soon.</Text></Panel>}
 
-      <View style={styles.sectionHeader}>
+      </View><View style={styles.lowerColumn}><View style={styles.sectionHeader}>
         <View><Eyebrow>THE LEAGUE</Eyebrow><Text style={styles.sectionTitle}>Top players</Text></View>
         <Pressable onPress={() => router.push("/(tabs)/rankings")} accessibilityRole="button">
           <Text style={styles.seeAll}>RANKINGS <ArrowRight size={12} color={colors.accent} /></Text>
@@ -75,44 +74,42 @@ export default function HomeScreen() {
             topRanked.length > 0 ? topRanked.map((entry, index) => (
               <View key={`${entry.player_id ?? entry.rank}-${index}`} style={[styles.rankRow, index > 0 && styles.rowBorder]}>
                 <Text style={styles.rankNumber}>{String(entry.rank).padStart(2, "0")}</Text>
+                {entry.profile_photo_url ? <Image source={{uri:entry.profile_photo_url}} style={styles.avatar} contentFit="cover" /> : <View style={styles.avatar}><Text style={styles.avatarText}>{entry.player_name.split(' ').slice(0,2).map(s=>s[0]).join('').toUpperCase()}</Text></View>}
                 <Text numberOfLines={1} style={styles.rankName}>{entry.player_name}</Text>
                 <Text style={styles.points}>{entry.points.toLocaleString()} <Text style={styles.pointsUnit}>PTS</Text></Text>
               </View>
             )) : <Text style={styles.muted}>Rankings will appear here once results are published.</Text>}
       </Panel>
+      </View></View>
     </Screen>
   );
 }
 
-function HeroCard({ onPress }: { onPress: () => void }) {
+function HeroCard({ onPress, wide }: { onPress: () => void; wide:boolean }) {
   const styles = useThemedStyles(createStyles);
   const reduceMotion = useReducedMotion();
   return (
     <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(420)} style={styles.heroWrap}>
-      <LinearGradient colors={["#10344A", "#102237", "#0A1725"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-        <View style={styles.heroGlow} />
+      <Image source={require('../../assets/images/welcome-background.png')} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right center" />
+      <LinearGradient colors={["#061423F5", "#071827C9", wide ? "#07182720" : "#0718279E"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.hero,wide && {minHeight:370,padding:36}]}>
         <View style={styles.heroContent}>
-          <Text style={styles.heroEyebrow}>TABLE TENNIS. YOUR WAY.</Text>
-          <Text style={styles.heroTitle}>YOUR ARENA{"\n"}AWAITS.</Text>
-          <Text style={styles.heroCopy}>Find your next challenge on the table.</Text>
-          <ActionButton title="EXPLORE TOURNAMENTS" onPress={onPress} style={styles.heroButton} />
+          <Text style={styles.heroEyebrow}>INDIA'S CORPORATE TABLE TENNIS LEAGUE</Text>
+          <Text style={[styles.heroTitle,wide && {fontSize:54,lineHeight:60}]}>Beyond the Boardroom.{'\n'}<Text style={{color:'#56D7FF'}}>Battle at the Table.</Text></Text>
+          <Text style={styles.heroCopy}>Connect · Compete · Conquer</Text>
+          <ActionButton title="Explore events" onPress={onPress} style={styles.heroButton} />
+          <Pressable accessibilityRole="button" onPress={()=>router.push('/(tabs)/gallery')} style={styles.heroSecondary}><Text style={styles.heroSecondaryText}>Watch highlights</Text><ArrowRight size={16} color="#FFFFFF" /></Pressable>
         </View>
-        <View style={styles.orbit}>
-          <View style={styles.orbitBall} />
-          <View style={styles.orbitLine} />
-        </View>
-        <View style={styles.heroIndex}><Text style={styles.heroIndexText}>01 / COMPETE</Text></View>
       </LinearGradient>
     </Animated.View>
   );
 }
 
-function Stat({ label, value, icon }: { label: string; value?: string | number; icon?: string }) {
+function Stat({ label, value, Icon,wide }: { label: string; value?: string | number; Icon:typeof Trophy; wide:boolean }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   return (
-    <Panel style={styles.stat}>
-      {icon === "trophy" ? <Trophy size={15} color={colors.accent} /> : <View style={styles.statLine} />}
+    <Panel style={[styles.stat, {flexBasis:wide ? '23%' : '46%'}]}>
+      <View style={styles.statIcon}><Icon size={23} color={colors.accent} /></View>
       <Text style={styles.statValue}>{value ?? "—"}</Text>
       <Text style={styles.statLabel}>{label}</Text>
     </Panel>
@@ -132,7 +129,7 @@ function TournamentCard({ item, onPress }: { item: Tournament; onPress: () => vo
         )}
         <View style={styles.tournamentInfo}>
           <Text style={styles.tournamentTitle} numberOfLines={2}>{item.title}</Text>
-          <View style={styles.meta}><MapPin size={12} color={colors.accent} /><Text style={styles.metaText} numberOfLines={1}>{item.venue || item.location || "Venue to be announced"}</Text></View>
+          <View style={styles.meta}><MapPin size={14} color={colors.accent} /><Text style={styles.metaText} numberOfLines={2}>{(item.venue || item.location || "Venue to be announced").split(/\s*\(map:/i)[0]}</Text></View>
           <View style={styles.meta}><CalendarDays size={12} color={colors.accent} /><Text style={styles.metaText}>{formatDateLabel(item.start_date)}</Text></View>
         </View>
         <ArrowRight size={18} color={colors.accent} />
@@ -143,45 +140,39 @@ function TournamentCard({ item, onPress }: { item: Tournament; onPress: () => vo
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
-  greeting: { marginBottom: 17 },
-  greetingText: { color: colors.textMuted, fontSize: 9, letterSpacing: 2, fontWeight: "800" },
-  name: { color: colors.text, fontSize: 26, letterSpacing: 0.4, fontWeight: "900", marginTop: 4 },
-  period: { color: colors.accent },
   heroWrap: { borderRadius: radius.large, overflow: "hidden", marginBottom: 27 },
-  hero: { minHeight: 225, borderRadius: radius.large, borderWidth: 1, borderColor: "#286078", padding: 20, justifyContent: "center" },
-  heroContent: { zIndex: 2, maxWidth: "76%" },
-  heroGlow: { position: "absolute", width: 210, height: 210, borderRadius: 105, right: -25, top: 4, backgroundColor: "#00BFFF12" },
+  hero: { minHeight: 340, borderRadius: radius.large, borderWidth: 1, borderColor: "#286078", padding: 20, justifyContent: "center" },
+  heroContent: { zIndex: 2, maxWidth: "94%" },
   // The hero keeps its dark gradient in both themes, so its text stays light.
-  heroEyebrow: { color: "#00BFFF", fontSize: 10, fontWeight: "800", letterSpacing: 1.8, textTransform: "uppercase" },
-  heroTitle: { color: "#FFFFFF", fontSize: 28, lineHeight: 30, fontWeight: "900", marginTop: 11 },
-  heroCopy: { color: "#9FB2C7", fontSize: 11, marginTop: 8, marginBottom: 15 },
-  heroButton: { minHeight: 43, alignSelf: "flex-start", paddingHorizontal: 13 },
-  orbit: { position: "absolute", width: 134, height: 134, borderRadius: 67, borderWidth: 1, borderColor: "#75E6FF33", right: -9, top: 34, justifyContent: "center", alignItems: "center", transform: [{ rotate: "-30deg" }] },
-  orbitBall: { width: 22, height: 22, borderRadius: 11, backgroundColor: "#F4FAFF", position: "absolute", top: 7, right: 26, shadowColor: colors.accent, shadowRadius: 10, shadowOpacity: 0.8 },
-  orbitLine: { width: 1, height: 108, backgroundColor: colors.accentBorder, transform: [{ rotate: "42deg" }] },
-  heroIndex: { position: "absolute", right: 15, bottom: 13 },
-  heroIndexText: { color: "#77DFFF", fontSize: 8, letterSpacing: 1.4 },
+  heroEyebrow: { color: "#56D7FF", fontSize: 12, fontWeight: "800", letterSpacing: 1.1, textTransform: "uppercase" },
+  heroTitle: { color: "#FFFFFF", fontSize: 32, lineHeight: 37, fontWeight: "900", marginTop: 14 },
+  heroCopy: { color: "#D2E5F3", fontSize: 15, marginTop: 12, marginBottom: 20 },
+  heroButton: { minHeight: 48, alignSelf: "flex-start", paddingHorizontal: 18 },
+  heroSecondary:{minHeight:46,alignSelf:'flex-start',marginTop:10,backgroundColor:'#142B3B',borderColor:'#577487',borderWidth:1,borderRadius:14,paddingHorizontal:18,flexDirection:'row',alignItems:'center',gap:12},
+  heroSecondaryText:{color:'#FFFFFF',fontSize:14,fontWeight:'700'},
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 13, marginTop: 2 },
-  sectionTitle: { color: colors.text, fontSize: 19, fontWeight: "800", marginTop: 5 },
-  seeAll: { color: colors.accent, fontSize: 9, fontWeight: "900", letterSpacing: 0.8, flexDirection: "row", alignItems: "center" },
+  sectionTitle: { color: colors.text, fontSize: 23, fontWeight: "800", marginTop: 5 },
+  seeAll: { color: colors.accent, fontSize: 12, fontWeight: "800", letterSpacing: 0.3, flexDirection: "row", alignItems: "center" },
   statsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 25 },
-  stat: { width: "48.5%", minHeight: 105, padding: 14, justifyContent: "space-between" },
-  statLine: { height: 2, width: 15, backgroundColor: colors.accent },
+  stat: { flexGrow:1, minWidth:0, minHeight: 126, padding: 15, justifyContent: "space-between" },
+  statIcon:{width:40,height:40,borderRadius:12,backgroundColor:colors.accentSoft,alignItems:'center',justifyContent:'center'},
   statValue: { color: colors.text, fontSize: 25, fontWeight: "900", marginTop: 8 },
-  statLabel: { color: colors.textMuted, fontSize: 8, letterSpacing: 1.2, fontWeight: "800" },
+  statLabel: { color: colors.textMuted, fontSize: 13, fontWeight: "600", marginTop:4 },
   muted: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
   tournamentCard: { flexDirection: "row", alignItems: "center", gap: 13, padding: 13, marginBottom: 25 },
   tournamentImage: { width: 58, height: 64, borderRadius: 14, backgroundColor: colors.backgroundAlt },
   tournamentImageFallback: { width: 58, height: 64, borderRadius: 14, backgroundColor: colors.accentFaint, alignItems: "center", justifyContent: "center" },
   tournamentInfo: { flex: 1, gap: 6 },
-  tournamentTitle: { color: colors.text, fontSize: 13, fontWeight: "800" },
+  tournamentTitle: { color: colors.text, fontSize: 17, fontWeight: "800" },
   meta: { flexDirection: "row", alignItems: "center", gap: 6 },
-  metaText: { color: colors.textMuted, fontSize: 10, flexShrink: 1 },
+  metaText: { color: colors.textMuted, fontSize: 13, flexShrink: 1 },
+  lowerGrid:{gap:20},lowerColumn:{flex:1,minWidth:0},
   leaderboard: { paddingVertical: 5 },
-  rankRow: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 13 },
+  rankRow: { minHeight: 68, flexDirection: "row", alignItems: "center", gap: 10 },
+  avatar:{width:42,height:42,borderRadius:21,backgroundColor:colors.accentSoft,alignItems:'center',justifyContent:'center'},avatarText:{color:colors.accent,fontSize:14,fontWeight:'800'},
   rowBorder: { borderTopWidth: 1, borderTopColor: colors.border },
   rankNumber: { color: colors.accent, fontSize: 12, fontWeight: "900", width: 23 },
-  rankName: { flex: 1, color: colors.text, fontSize: 12, fontWeight: "700" },
-  points: { color: colors.text, fontSize: 12, fontWeight: "800" },
-  pointsUnit: { color: colors.textMuted, fontSize: 8 },
+  rankName: { flex: 1, color: colors.text, fontSize: 15, fontWeight: "700" },
+  points: { color: colors.text, fontSize: 15, fontWeight: "800" },
+  pointsUnit: { color: colors.textMuted, fontSize: 10 },
 });

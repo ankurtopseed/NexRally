@@ -1,12 +1,14 @@
 import { Tabs } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Home, CalendarDays, Trophy, UserRound, LayoutDashboard, ListChecks, Swords } from 'lucide-react-native';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemeColors, useThemedStyles } from "@/lib/theme";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
 import { canManageOrganisations, canMatchDesk } from "@/lib/workspaces";
 
 export default function TabLayout() {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { status, player } = useAuth();
   // Mirrors the web SiteLayout nav: Home/About only for signed-out visitors,
@@ -25,11 +27,12 @@ export default function TabLayout() {
       screenOptions={{ headerShown: false }}
       tabBar={({ state, descriptors, emitter, navigateToTab }) => (
         <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.items}>
+          <View style={styles.items}>
             {state.routes.map((route, index) => {
               if (!allowed.has(route.name)) return null;
               const selected = state.index === index;
               const label = descriptors[route.key].options.title ?? route.name;
+              const Icon = ({home:Home,tournaments:CalendarDays,rankings:Trophy,profile:UserRound,dashboard:LayoutDashboard,'match-desk':ListChecks,'mini-tournaments':Swords} as Record<string,typeof Home>)[route.name] ?? Home;
               return (
                 <Pressable key={route.key} accessibilityRole="tab" accessibilityState={{ selected }}
                   onPress={() => {
@@ -37,11 +40,12 @@ export default function TabLayout() {
                     if (!selected && !event.defaultPrevented) navigateToTab(route.key);
                   }}
                   style={[styles.item, selected && styles.selected]}>
+                  <Icon size={22} color={selected ? colors.accent : colors.textMuted} />
                   <Text style={[styles.label, selected && styles.selectedLabel]}>{label}</Text>
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </View>
         </View>
       )}
     >
@@ -64,9 +68,9 @@ export default function TabLayout() {
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   bar: { backgroundColor: colors.backgroundAlt, borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 8 },
-  items: { paddingHorizontal: 10, gap: 5, alignItems: "center" },
-  item: { paddingHorizontal: 14, paddingVertical: 11, borderRadius: 10 },
+  items: { width:'100%', maxWidth:720, alignSelf:'center', flexDirection:'row', paddingHorizontal: 10, gap: 5, alignItems: "center" },
+  item: { flex:1, minHeight:58, alignItems:'center',justifyContent:'center',gap:4, paddingHorizontal: 4, paddingVertical: 7, borderRadius: 10 },
   selected: { backgroundColor: colors.surfaceRaised },
-  label: { color: colors.textMuted, fontSize: 11, fontWeight: "700" },
+  label: { color: colors.textMuted, fontSize: 12, fontWeight: "600", textAlign:'center' },
   selectedLabel: { color: colors.accent },
 });

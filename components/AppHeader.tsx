@@ -1,8 +1,8 @@
-import { Href, router } from "expo-router";
+import { Href, router, usePathname } from "expo-router";
 import { Menu, UserRound, X } from "lucide-react-native";
 import { Image } from "expo-image";
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Brand } from "@/components/Brand";
 import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
@@ -12,6 +12,8 @@ export function AppHeader({ name }: { name?: string }) {
   const { colors } = useTheme();
   const { status, player } = useAuth();
   const [open, setOpen] = useState(false);
+  const { width } = useWindowDimensions();
+  const pathname = usePathname();
   const styles = useThemedStyles(createStyles);
   const signedIn = status === 'signedIn';
   const displayName = name || player?.first_name;
@@ -29,6 +31,7 @@ export function AppHeader({ name }: { name?: string }) {
   return (
     <View style={styles.row}>
       <Brand compact />
+      {width >= 960 && <View style={styles.desktopLinks}>{links.slice(0,5).map(link => <Pressable key={link.title} accessibilityRole="link" onPress={() => router.push(link.href)} style={styles.desktopLink}><Text style={[styles.desktopLabel, pathname===String(link.href).replace('/(tabs)','') && {color:colors.accent}]}>{link.title}</Text></Pressable>)}</View>}
       <View style={styles.actions}>
         <Pressable
           accessibilityRole="button"
@@ -56,7 +59,7 @@ export function AppHeader({ name }: { name?: string }) {
 }
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22, gap: 6 },
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 24, gap: 6, paddingVertical: 12, borderBottomWidth:1,borderColor:colors.border },
   actions: { flexDirection: "row", alignItems: "center", gap: 8 },
   menuButton: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
   avatar: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center", overflow:'hidden' },
@@ -67,4 +70,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   drawerHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:20},
   link:{paddingVertical:15,borderBottomWidth:1,borderColor:colors.border},
   linkText:{fontSize:16,color:colors.text,fontWeight:'700'},
+  desktopLinks:{flexDirection:'row',alignItems:'center',justifyContent:'center',flex:1,gap:16},
+  desktopLink:{paddingVertical:12},desktopLabel:{fontSize:14,color:colors.textMuted,fontWeight:'600'},
 });

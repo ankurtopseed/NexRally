@@ -66,10 +66,10 @@ export default function WelcomeScreen() {
 const welcomeStyles = ((colors: typeof darkColors) => StyleSheet.create({
   content: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 16 },
   top: { zIndex: 2, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  topLabel: { color: colors.textMuted, fontSize: 9, letterSpacing: 1.6, fontWeight: "700" },
+  topLabel: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.6, fontWeight: "700" },
   visualSpace: { flex: 1, minHeight: 280, maxHeight: 370 },
   copy: { gap: 26 },
-  eyebrow: { color: colors.accent, fontSize: 10, fontWeight: "800", letterSpacing: 2 },
+  eyebrow: { color: colors.accent, fontSize: 12, fontWeight: "800", letterSpacing: 2 },
   title: { color: colors.text, fontSize: 40, fontWeight: "900", lineHeight: 45, letterSpacing: -1, marginTop: 10 },
   subtitle: { color: colors.text, fontSize: 17, fontWeight: "600", marginTop: 13 },
   description: { color: colors.textMuted, fontSize: 14, marginTop: 7 },
@@ -81,8 +81,8 @@ const welcomeStyles = ((colors: typeof darkColors) => StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  signInText: { color: colors.textMuted, fontSize: 10, letterSpacing: 1, fontWeight: "700" },
+  signInText: { color: colors.textMuted, fontSize: 12, letterSpacing: 1, fontWeight: "700" },
   signInAccent: { color: colors.accent },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, marginTop: 8 },
-  footerText: { color: "#75899D", fontSize: 8, letterSpacing: 1.4 },
+  footerText: { color: "#75899D", fontSize: 12, letterSpacing: 1.4 },
 }))(darkColors);

@@ -28,7 +28,7 @@ export default function TournamentsScreen() {
     <Screen scroll contentStyle={styles.content}>
       <AppHeader />
       <PageHeading title="Tournaments" subtitle="Find your next match and take your place at the table." />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+      <ScrollView horizontal style={{flexGrow:0,flexShrink:0}} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
         {filters.map((filter) => {
           const selected = status === filter.value;
           return (
@@ -69,7 +69,7 @@ function TournamentItem({ item }: { item: Tournament }) {
           <View style={styles.status}><View style={styles.statusDot} /><Text style={styles.statusText}>{status}</Text></View>
           <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
           <View style={styles.meta}><CalendarDays size={13} color={colors.accent} /><Text style={styles.metaText}>{formatDateLabel(item.start_date)}</Text></View>
-          <View style={styles.meta}><MapPin size={13} color={colors.accent} /><Text style={styles.metaText} numberOfLines={1}>{item.venue || item.location || "Venue to be announced"}</Text></View>
+          <View style={styles.meta}><MapPin size={13} color={colors.accent} /><Text style={styles.metaText} numberOfLines={2}>{(item.venue || item.location || "Venue to be announced").split(/\s*\(map:/i)[0]}</Text></View>
         </View>
       </Panel>
     </Pressable>
@@ -81,17 +81,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   filters: { gap: 8, paddingBottom: 16 },
   filter: { minHeight: 38, justifyContent: "center", paddingHorizontal: 13, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.backgroundAlt },
   selectedFilter: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  filterText: { color: colors.textMuted, fontSize: 10, fontWeight: "800" },
+  filterText: { color: colors.textMuted, fontSize: 12, fontWeight: "800" },
   selectedFilterText: { color: colors.accentBright },
   kicker: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  count: { color: colors.textMuted, fontSize: 9, letterSpacing: 1.4, fontWeight: "800" },
+  count: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.4, fontWeight: "800" },
   card: { padding: 13, marginBottom: 12, borderRadius: radius.medium },
   image: { height: 150, width: "100%", borderRadius: 14, marginBottom: 14, backgroundColor: colors.backgroundAlt },
   imageFallback: { height: 120, width: "100%", borderRadius: 14, marginBottom: 14, backgroundColor: colors.accentFaint, justifyContent: "center", alignItems: "center" },
   cardBody: { gap: 9 },
   status: { flexDirection: "row", gap: 6, alignItems: "center" },
   statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.success },
-  statusText: { color: colors.accent, fontSize: 8, letterSpacing: 1.2, fontWeight: "900" },
+  statusText: { color: colors.accent, fontSize: 12, letterSpacing: 1.2, fontWeight: "900" },
   title: { color: colors.text, fontSize: 17, fontWeight: "800", lineHeight: 22 },
   meta: { flexDirection: "row", alignItems: "center", gap: 8 },
   metaText: { color: colors.textMuted, fontSize: 11 },

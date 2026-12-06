@@ -132,7 +132,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   name: { color: colors.text, fontSize: 14, fontWeight: "800" },
   location: { flexDirection: "row", alignItems: "center", gap: 5 },
   locationText: { color: colors.textMuted, fontSize: 10 },
-  memberLabel: { color: colors.success, fontSize: 9, fontWeight: "900", letterSpacing: 1, paddingVertical: 11 },
+  memberLabel: { color: colors.success, fontSize: 12, fontWeight: "900", letterSpacing: 1, paddingVertical: 11 },
   leaveButton: { backgroundColor: colors.surfaceRaised, borderColor: colors.border },
   muted: { color: colors.textMuted, fontSize: 12 },
 });

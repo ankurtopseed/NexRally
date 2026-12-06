@@ -58,7 +58,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   primary: { backgroundColor: colors.accent, borderColor: colors.accent },
   secondary: { backgroundColor: colors.surfaceOverlay, borderColor: colors.border },
   quiet: { backgroundColor: "transparent", borderColor: "transparent" },
-  text: { color: colors.textOnAccent, fontSize: 14, fontWeight: "900", letterSpacing: 1.2 },
+  text: { color: colors.textOnAccent, fontSize: 15, fontWeight: "800", letterSpacing: 0.4, textAlign:'center' },
   secondaryText: { color: colors.text, fontWeight: "700" },
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
