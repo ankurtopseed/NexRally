@@ -126,7 +126,7 @@ export default function DashboardScreen() {
     <Screen scroll contentStyle={styles.content}>
       <AppHeader name={player?.first_name} />
       <View style={[styles.workspace,wide&&{flexDirection:'row'}]}><View style={[styles.sidebar,wide&&{width:242}]}>
-      <Text style={styles.sidebarTitle}>TTCL {superAdmin?'Super Admin':'Admin'}</Text>
+      <Text style={styles.sidebarTitle}>TTCL {superAdmin?'Super Admin':'Admin'}</Text><Text style={styles.sidebarCaption}>TOURNAMENT CONTROL CENTRE</Text>
       {!wide&&<ActionButton title={navOpen?'Close dashboard menu':`Menu · ${module.label}`} variant="secondary" onPress={()=>setNavOpen(v=>!v)}/>}
       {(wide||navOpen)&&groups.map((group) => (
         <View key={group} style={styles.moduleGroup}>
@@ -159,6 +159,7 @@ export default function DashboardScreen() {
 
 function OverviewModule({ enabled }: { enabled: boolean }) {
   const styles = useThemedStyles(createStyles);
+  const [metricWidth,setMetricWidth]=useState(0);
   const query = useQuery({
     queryKey: ["admin-dashboard"],
     queryFn: () => authedRequest<AdminDashboard>("/api/admin/dashboard"),
@@ -170,11 +171,11 @@ function OverviewModule({ enabled }: { enabled: boolean }) {
   if (!dashboard) return null;
   return (
     <>
-      <View style={styles.totalsGrid}>
-        <TotalCard label="PLAYERS" value={dashboard.totals.players} />
-        <TotalCard label="TOURNAMENTS" value={dashboard.totals.events} />
-        <TotalCard label="ORGANISATIONS" value={dashboard.totals.organisations} />
-        <TotalCard label="REGISTRATIONS" value={dashboard.totals.registrations} />
+      <View style={styles.totalsGrid} onLayout={e=>setMetricWidth(e.nativeEvent.layout.width)}>
+        <TotalCard label="PLAYERS" value={dashboard.totals.players} Icon={Users} wide={metricWidth>=660}/>
+        <TotalCard label="TOURNAMENTS" value={dashboard.totals.events} Icon={Trophy} wide={metricWidth>=660}/>
+        <TotalCard label="ORGANISATIONS" value={dashboard.totals.organisations} Icon={Handshake} wide={metricWidth>=660}/>
+        <TotalCard label="REGISTRATIONS" value={dashboard.totals.registrations} Icon={ClipboardList} wide={metricWidth>=660}/>
       </View>
       <Panel style={styles.panel}>
         <Eyebrow>ORGANISATION ROSTER</Eyebrow>
@@ -198,10 +199,12 @@ function OverviewModule({ enabled }: { enabled: boolean }) {
   );
 }
 
-function TotalCard({ label, value }: { label: string; value: number }) {
+function TotalCard({ label, value,Icon,wide }: { label: string; value: number;Icon:typeof Users;wide:boolean }) {
   const styles = useThemedStyles(createStyles);
+  const {colors}=useTheme();
   return (
-    <Panel style={styles.totalCard}>
+    <Panel style={[styles.totalCard,{flexBasis:wide?'22%':'46%'}]}>
+      <Icon size={23} color={colors.accent}/>
       <Text style={styles.totalValue}>{value}</Text>
       <Text style={styles.totalLabel}>{label}</Text>
     </Panel>
@@ -440,20 +443,20 @@ function SettingsField({ label, value, onChange, multiline = false }: {
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
-  workspace:{gap:20,alignItems:'flex-start'},sidebar:{width:'100%',borderWidth:1,borderColor:colors.border,borderRadius:14,backgroundColor:colors.backgroundAlt,padding:12},sidebarTitle:{fontSize:17,fontWeight:'800',color:colors.text,marginBottom:17},
+  workspace:{gap:20,alignItems:'flex-start'},sidebar:{width:'100%',borderWidth:1,borderColor:colors.border,borderRadius:14,backgroundColor:colors.backgroundAlt,padding:14},sidebarTitle:{fontSize:18,fontWeight:'800',color:colors.text,marginBottom:4},sidebarCaption:{color:colors.accent,fontSize:10,fontWeight:'800',letterSpacing:1,marginBottom:17},
   moduleGroup: { marginBottom: 10 },
   groupLabel: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.3, fontWeight: "900", marginBottom: 6 },
   moduleRow: { gap: 7, paddingRight: 10 },
   moduleChip: { flexDirection:'row',alignItems:'center',gap:9,minHeight:42,paddingHorizontal: 10, paddingVertical: 9, borderRadius: 8, borderWidth: 1, borderColor: 'transparent', backgroundColor: colors.backgroundAlt },
-  moduleChipActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  moduleChipActive: { borderColor: colors.accent, backgroundColor: colors.surfaceRaised },
   moduleChipLabel: { color: colors.textMuted, fontSize: 13, fontWeight: "700",flexShrink:1 },
   moduleChipLabelActive: { color: colors.accent },
   moduleBody: { flex:1,minWidth:0,width:'100%',gap:8 },
   panel: { gap: 11, marginBottom: 12 },
   rowCard: { gap: 7, padding: 14, marginBottom: 10 },
   totalsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 12 },
-  totalCard: { width: "48%", minHeight: 82, padding: 13, justifyContent: "space-between", flexGrow: 1 },
-  totalValue: { color: colors.text, fontSize: 23, fontWeight: "900" },
+  totalCard: { minWidth:0,minHeight: 125, padding: 16, justifyContent: "space-between", flexGrow: 1,borderColor:colors.accentBorder },
+  totalValue: { color: colors.text, fontSize: 30, fontWeight: "900",fontVariant:['tabular-nums'] },
   totalLabel: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.1, fontWeight: "800" },
   listRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, paddingVertical: 5 },
   listRowTitle: { color: colors.text, fontSize: 13, fontWeight: "700", flexShrink: 1 },
