@@ -336,6 +336,7 @@ export default function ProfileScreen() {
           ) : null}
           <Panel style={styles.activity}>
             <Text style={styles.sectionTitle}>MY TOURNAMENTS</Text>
+            <ActionButton title="MINI TOURNAMENT PERFORMANCE" variant="secondary" onPress={() => router.push("/(tabs)/mini-tournaments")} />
             {registrationsQuery.isLoading ? <Text style={styles.muted}>Loading registrations…</Text> :
               registrationsQuery.isError ? <StateMessage title="Registrations unavailable" detail={registrationsQuery.error.message} onRetry={() => void registrationsQuery.refetch()} /> :
                 registrationsQuery.data?.length ? registrationsQuery.data.map((registration) => (
@@ -356,6 +357,8 @@ export default function ProfileScreen() {
       <Pressable style={styles.renewLink} onPress={() => router.push("/organisation-package")} accessibilityRole="button">
         <Text style={styles.renewLinkText}>REGISTER OR RENEW AN ORGANISATION</Text>
       </Pressable>
+      <ActionButton title="PRIVACY POLICY" variant="quiet" onPress={() => router.push({ pathname: "/workspace", params: { module: "privacy" } })} />
+      <ActionButton title="TERMS OF USE" variant="quiet" onPress={() => router.push({ pathname: "/workspace", params: { module: "terms" } })} />
       <Pressable style={styles.signOut} onPress={confirmSignOut} accessibilityRole="button">
         <LogOut size={17} color={colors.danger} />
         <Text style={styles.signOutText}>SIGN OUT</Text>

@@ -1,7 +1,8 @@
 import { PropsWithChildren } from "react";
-import { ScrollView, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { ThemeColors, useThemedStyles } from "@/lib/theme";
+import { Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import { Moon, Sun } from "lucide-react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 
 type Props = PropsWithChildren<{
   scroll?: boolean;
@@ -10,11 +11,13 @@ type Props = PropsWithChildren<{
 
 export function Screen({ children, scroll = false, contentStyle }: Props) {
   const styles = useThemedStyles(createStyles);
+  const { colors, scheme, toggleTheme } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[styles.content, contentStyle]}
+          contentContainerStyle={[styles.content, contentStyle, styles.scrollClearance]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -23,6 +26,9 @@ export function Screen({ children, scroll = false, contentStyle }: Props) {
       ) : (
         <View style={[styles.content, contentStyle]}>{children}</View>
       )}
+      <Pressable accessibilityRole="button" accessibilityLabel={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onPress={toggleTheme} style={[styles.themeToggle, {bottom:Math.max(14,insets.bottom)}]}>
+        <Sun size={20} color={scheme === 'light' ? colors.warning : colors.textMuted} /><Moon size={20} color={scheme === 'dark' ? colors.accent : colors.textMuted} />
+      </Pressable>
     </SafeAreaView>
   );
 }
@@ -30,4 +36,6 @@ export function Screen({ children, scroll = false, contentStyle }: Props) {
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, paddingHorizontal: 22, paddingBottom: 28 },
+  scrollClearance:{paddingBottom:85},
+  themeToggle:{position:'absolute',right:14,bottom:14,flexDirection:'row',gap:12,alignItems:'center',justifyContent:'center',padding:12,borderRadius:28,borderWidth:1,borderColor:colors.border,backgroundColor:colors.backgroundAlt,elevation:4},
 });

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
@@ -134,7 +134,8 @@ export default function DashboardScreen() {
       <View style={styles.moduleBody}>
         {module.webOnly ? (
           <Panel>
-            <StateMessage title={`${module.label} is managed on the web`} detail="This module is not available in the mobile app yet. Open the TTCL web dashboard to manage it." />
+            <Text style={styles.body}>Access the full {module.label.toLowerCase()} workspace with the same controls as the website.</Text>
+            <ActionButton title={`OPEN ${module.label.toUpperCase()}`} onPress={() => router.push({ pathname: "/workspace", params: { module: `admin:${module.id}` } })} />
           </Panel>
         ) : module.id === "overview" ? <OverviewModule enabled={isAdmin} />
           : module.id === "players" ? <PlayersModule enabled={isAdmin} />
@@ -144,6 +145,7 @@ export default function DashboardScreen() {
           : module.id === "settings" ? <SettingsModule enabled={superAdmin} />
           : module.id === "announcements" ? <AnnouncementAdmin enabled={superAdmin} />
           : null}
+        {!module.webOnly && <ActionButton title="OPEN FULL WORKSPACE" variant="secondary" onPress={() => router.push({ pathname: "/workspace", params: { module: `admin:${module.id}` } })} />}
       </View>
     </Screen>
   );

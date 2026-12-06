@@ -14,6 +14,7 @@ import { BackendEvent, imageUrl, mapEvent } from "@/lib/backend";
 import { useAuth } from "@/lib/auth";
 import { formatDateLabel } from "@/lib/format";
 import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
+import { canManageOrganisations } from "@/lib/workspaces";
 
 type OrganisationAdmin = { id: number; email: string };
 
@@ -32,7 +33,8 @@ export default function ManageOrganisationsScreen() {
   const styles = useThemedStyles(createStyles);
   const { status, player } = useAuth();
   const queryClient = useQueryClient();
-  const isOrganisationAdmin = status === "signedIn" && player?.is_organisation_admin === true;
+  const isOrganisationAdmin = status === "signedIn" && canManageOrganisations(player);
+  const superAdmin = player?.role === 'super_admin';
   const organisationsQuery = useQuery({
     queryKey: ["managed-organisations"],
     queryFn: () => authedRequest<ManagedOrganisation[]>("/api/organisations/manage"),
@@ -124,6 +126,8 @@ export default function ManageOrganisationsScreen() {
     <Screen scroll contentStyle={styles.content}>
       <AppHeader name={player?.first_name} />
       <PageHeading title="Organisations" subtitle="Manage your organisation's details, administrators and tournaments." />
+      <ActionButton title="OPEN ORGANISATION WORKSPACE" onPress={() => router.push({ pathname: "/workspace", params: { module: "organisations" } })} />
+      <ActionButton title="MINI TOURNAMENTS" variant="secondary" onPress={() => router.push("/(tabs)/mini-tournaments")} />
       {organisationsQuery.isLoading ? <Panel><Text style={styles.muted}>Loading your organisations…</Text></Panel> :
         organisationsQuery.isError ? <Panel><StateMessage title="Organisations unavailable" detail={organisationsQuery.error.message} onRetry={() => void organisationsQuery.refetch()} /></Panel> :
           !organisations.length ? <Panel><StateMessage title="No organisations assigned" detail="You are not assigned as the administrator of any organisation yet." /></Panel> : (
@@ -151,6 +155,7 @@ export default function ManageOrganisationsScreen() {
                         <Text style={styles.muted}>{selected.player_count} players</Text>
                       </View>
                     </View>
+                    {superAdmin && <>
                     <Text style={styles.fieldLabel}>ORGANISATION NAME</Text>
                     <TextInput value={draft?.name ?? ""} onChangeText={(name) => setDetails({ ...(draft ?? { id: selected.id, city: "", state: "" }), name })} maxLength={180} style={styles.input} placeholder="Organisation name" placeholderTextColor={colors.placeholder} accessibilityLabel="Organisation name" />
                     <Text style={styles.fieldLabel}>CITY</Text>
@@ -158,8 +163,9 @@ export default function ManageOrganisationsScreen() {
                     <Text style={styles.fieldLabel}>STATE</Text>
                     <TextInput value={draft?.state ?? ""} onChangeText={(state) => setDetails({ ...(draft ?? { id: selected.id, name: "", city: "" }), state })} maxLength={120} style={styles.input} placeholder="State" placeholderTextColor={colors.placeholder} accessibilityLabel="State" />
                     <ActionButton title="SAVE DETAILS" onPress={() => updateMutation.mutate()} loading={updateMutation.isPending} disabled={!draft?.name.trim()} />
+                    </>}
                   </Panel>
-                  <Panel style={styles.panel}>
+                  {superAdmin && <Panel style={styles.panel}>
                     <Eyebrow>ADMINISTRATORS</Eyebrow>
                     {selected.admins.map((admin) => (
                       <View key={admin.id} style={styles.adminRow}>
@@ -172,7 +178,7 @@ export default function ManageOrganisationsScreen() {
                     <Text style={styles.fieldLabel}>ADD AN ADMINISTRATOR</Text>
                     <TextInput value={adminEmail} onChangeText={setAdminEmail} autoCapitalize="none" keyboardType="email-address" maxLength={254} style={styles.input} placeholder="admin@example.com" placeholderTextColor={colors.placeholder} accessibilityLabel="Administrator email" />
                     <ActionButton title="ASSIGN ADMINISTRATOR" onPress={() => addAdminMutation.mutate()} loading={addAdminMutation.isPending} disabled={!adminEmail.trim()} />
-                  </Panel>
+                  </Panel>}
                   <Panel style={styles.panel}>
                     <Eyebrow>TOURNAMENTS</Eyebrow>
                     {eventsQuery.isLoading ? <Text style={styles.muted}>Loading tournaments…</Text> :
@@ -185,7 +191,7 @@ export default function ManageOrganisationsScreen() {
                               {event.venue || event.location ? <View style={styles.eventMetaItem}><MapPin size={12} color={colors.accent} /><Text style={styles.muted}>{event.venue ?? event.location}</Text></View> : null}
                             </View>
                           </Pressable>
-                        )) : <Text style={styles.muted}>No tournaments are assigned to this organisation yet. Tournament creation is available in the web dashboard.</Text>}
+                        )) : <Text style={styles.muted}>No tournaments are assigned to this organisation yet. Use the organisation workspace to create a tournament.</Text>}
                   </Panel>
                 </>
               ) : null}
