@@ -1,5 +1,11 @@
 # TTCL / NexRally web-to-mobile parity
 
+## Native dashboard follow-up
+
+All 17 Super Admin dashboard menus now render within the Expo application. Legacy `admin:*` workspace links return to the native dashboard; the match-desk workspace link returns to native Match Desk. The desktop dashboard uses a grouped icon sidebar; phones use a collapsible dashboard menu. Existing native overview, players, registrations, administrators, packages, settings and announcements are retained. Native list views for tournaments, officials, volunteers, attendance, rankings, historical import batches, managed accounts, gallery and sponsors use the corresponding authenticated backend APIs. Match Desk supports versioned server commands for umpire assignment, start, point, undo, timeout, resume, submit and legacy approval. Registrations additionally expose confirm/waitlist; user and ranking verification, official/volunteer assignment and open/pause attendance are available subject to backend permissions.
+
+This is not complete native feature parity: tournament creation/editing, draw generation, historical import uploads, gallery/sponsor editing and several advanced actions still require dedicated native implementation. Dashboard menus no longer silently open the website. Other non-dashboard web workspaces remain unchanged. Synthetic browser verification exercised all 17 menu selections and a point command; real device/UAT business mutations remain pending.
+
 The current TTCL main source was reviewed: web route inventory (`client/src/App.tsx`), navigation (`SiteLayout.tsx`), organisation management (`OrganisationsPage.tsx`), match desk and mini tournament API routers. Native API mappings remain on the existing bearer-token client. The app now has a hybrid workspace for complex operations; it is not a claim that every workflow has been reimplemented in React Native.
 
 | Domain | Native app | Full web workspace |

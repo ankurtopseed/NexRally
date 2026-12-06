@@ -16,6 +16,8 @@ export default function WorkspaceScreen() {
   if (status === 'loading') return null;
   const path = workspacePath(typeof module === 'string' ? module : '', status === 'signedIn' ? player : null, organisation);
   if (!path) return <Redirect href="/(tabs)/profile" />;
+  if(typeof module==='string'&&module.startsWith('admin:'))return <Redirect href={{pathname:'/(tabs)/dashboard',params:{module:module.slice(6)}}}/>;
+  if(module==='officials')return <Redirect href="/(tabs)/match-desk"/>;
   return <SafeAreaView edges={['top','left','right','bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
     <View style={{ paddingHorizontal: 14, paddingVertical: 8, gap: 6, borderBottomWidth: 1, borderColor: colors.border }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>

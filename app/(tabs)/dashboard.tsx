@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Redirect, router } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { LayoutDashboard,CalendarDays,ListChecks,ShieldCheck,HandHeart,ClipboardList,Users,Trophy,Download,UserCog,Settings,Images,Megaphone,Handshake,Package } from 'lucide-react-native';
+import { MatchDeskWorkspace } from './match-desk';
+import { AdminNativeLists } from '@/components/AdminNativeLists';
 import { ActionButton } from "@/components/ActionButton";
 import { AnnouncementAdmin } from "@/components/AnnouncementAdmin";
 import { AppHeader } from "@/components/AppHeader";
@@ -99,12 +102,16 @@ const PAGE_SIZE = 10;
 
 export default function DashboardScreen() {
   const styles = useThemedStyles(createStyles);
+  const {colors}=useTheme();const {width}=useWindowDimensions();const wide=width>=860;
   const { status, player } = useAuth();
   const role = player?.role;
   const isAdmin = status === "signedIn" && (role === "admin" || role === "super_admin");
   const superAdmin = status === "signedIn" && role === "super_admin";
   const modules = modulesFor(superAdmin);
+  const {module:requested}=useLocalSearchParams<{module?:string}>();
   const [moduleId, setModuleId] = useState<ModuleId>("overview");
+  const [navOpen,setNavOpen]=useState(false);
+  useEffect(()=>{if(typeof requested==='string'&&modulesFor(superAdmin).some(m=>m.id===requested))setModuleId(requested as ModuleId)},[requested,superAdmin]);
   const module = modules.find((item) => item.id === moduleId) ?? modules[0];
 
   if (status === "loading") return null;
@@ -114,30 +121,30 @@ export default function DashboardScreen() {
   }
 
   const groups = [...new Set(modules.map((item) => item.group))];
+  const icons:Record<ModuleId,typeof LayoutDashboard>={overview:LayoutDashboard,events:CalendarDays,matches:ListChecks,officials:ShieldCheck,volunteers:HandHeart,attendance:ClipboardList,players:Users,registrations:ClipboardList,rankings:Trophy,'ranking-import':Download,'manage-users':UserCog,administrators:ShieldCheck,'organisation-packages':Package,settings:Settings,'manage-gallery':Images,announcements:Megaphone,'manage-sponsors':Handshake};
   return (
     <Screen scroll contentStyle={styles.content}>
       <AppHeader name={player?.first_name} />
-      <PageHeading title={module.heading} subtitle={module.description} />
-      {groups.map((group) => (
+      <View style={[styles.workspace,wide&&{flexDirection:'row'}]}><View style={[styles.sidebar,wide&&{width:242}]}>
+      <Text style={styles.sidebarTitle}>TTCL {superAdmin?'Super Admin':'Admin'}</Text>
+      {!wide&&<ActionButton title={navOpen?'Close dashboard menu':`Menu · ${module.label}`} variant="secondary" onPress={()=>setNavOpen(v=>!v)}/>}
+      {(wide||navOpen)&&groups.map((group) => (
         <View key={group} style={styles.moduleGroup}>
           <Text style={styles.groupLabel}>{group.toUpperCase()}</Text>
-          <ScrollView horizontal style={{flexGrow:0,flexShrink:0}} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.moduleRow}>
-            {modules.filter((item) => item.group === group).map((item) => (
+          <View style={[styles.moduleRow,wide?{flexDirection:'column'}:{flexDirection:'row',flexWrap:'wrap'}]}>
+            {modules.filter((item) => item.group === group).map((item) => {const Icon=icons[item.id];return (
               <Pressable key={item.id} accessibilityRole="tab" accessibilityState={{ selected: item.id === module.id }}
-                onPress={() => setModuleId(item.id)} style={[styles.moduleChip, item.id === module.id && styles.moduleChipActive]}>
+                onPress={() => {setModuleId(item.id);setNavOpen(false)}} style={[styles.moduleChip, item.id === module.id && styles.moduleChipActive]}>
+                <Icon size={18} color={item.id===module.id?colors.accent:colors.textMuted}/>
                 <Text style={[styles.moduleChipLabel, item.id === module.id && styles.moduleChipLabelActive]}>{item.label}</Text>
               </Pressable>
-            ))}
-          </ScrollView>
+            )})}
+          </View>
         </View>
       ))}
-      <View style={styles.moduleBody}>
-        {module.webOnly ? (
-          <Panel>
-            <Text style={styles.body}>Access the full {module.label.toLowerCase()} workspace with the same controls as the website.</Text>
-            <ActionButton title={`OPEN ${module.label.toUpperCase()}`} onPress={() => router.push({ pathname: "/workspace", params: { module: `admin:${module.id}` } })} />
-          </Panel>
-        ) : module.id === "overview" ? <OverviewModule enabled={isAdmin} />
+      </View><View style={[styles.moduleBody,wide?{flex:1,width:undefined}:{width:'100%'}]}>
+      <Eyebrow>{module.group} / {module.label}</Eyebrow><PageHeading title={module.heading} subtitle={module.description}/>
+        {module.id === 'matches' ? <MatchDeskWorkspace/> : module.webOnly ? <AdminNativeLists key={module.id} module={module.id} superAdmin={superAdmin}/> : module.id === "overview" ? <OverviewModule enabled={isAdmin} />
           : module.id === "players" ? <PlayersModule enabled={isAdmin} />
           : module.id === "registrations" ? <RegistrationsModule enabled={isAdmin} />
           : module.id === "administrators" ? <AdministratorsModule enabled={superAdmin} />
@@ -145,8 +152,7 @@ export default function DashboardScreen() {
           : module.id === "settings" ? <SettingsModule enabled={superAdmin} />
           : module.id === "announcements" ? <AnnouncementAdmin enabled={superAdmin} />
           : null}
-        {!module.webOnly && <ActionButton title="OPEN FULL WORKSPACE" variant="secondary" onPress={() => router.push({ pathname: "/workspace", params: { module: `admin:${module.id}` } })} />}
-      </View>
+      </View></View>
     </Screen>
   );
 }
@@ -247,6 +253,8 @@ function RegistrationsModule({ enabled }: { enabled: boolean }) {
   const styles = useThemedStyles(createStyles);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const client=useQueryClient();
+  const update=useMutation({mutationFn:({id,status}:{id:number;status:'confirmed'|'waitlisted'})=>authedRequest(`/api/admin/registrations/${id}`,{method:'PUT',body:JSON.stringify({status})}),retry:false,onSuccess:()=>client.invalidateQueries({queryKey:['admin-registrations']})});
   const query = useQuery({
     queryKey: ["admin-registrations", search, page],
     queryFn: () => {
@@ -275,9 +283,11 @@ function RegistrationsModule({ enabled }: { enabled: boolean }) {
               <Text style={styles.body}>{row.event_name}</Text>
               <Text style={styles.body}>{row.email} · {row.organisation || "No organisation"}</Text>
               <Text style={styles.statusLabel}>{row.status.toUpperCase()}</Text>
+              {['confirmed','waitlisted'].includes(row.status)&&<ActionButton title={row.status==='confirmed'?'Waitlist':'Confirm'} variant="secondary" disabled={update.isPending} onPress={()=>update.mutate({id:row.id,status:row.status==='confirmed'?'waitlisted':'confirmed'})}/>}
             </Panel>
           )) : <Panel><Text style={styles.body}>No registrations match this search.</Text></Panel>}
       <Pager page={page} hasMore={hasMore} onChange={setPage} />
+      {update.error&&<Text style={styles.error} accessibilityRole="alert">{update.error.message}</Text>}
     </>
   );
 }
@@ -430,14 +440,15 @@ function SettingsField({ label, value, onChange, multiline = false }: {
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
+  workspace:{gap:20,alignItems:'flex-start'},sidebar:{width:'100%',borderWidth:1,borderColor:colors.border,borderRadius:14,backgroundColor:colors.backgroundAlt,padding:12},sidebarTitle:{fontSize:17,fontWeight:'800',color:colors.text,marginBottom:17},
   moduleGroup: { marginBottom: 10 },
   groupLabel: { color: colors.textMuted, fontSize: 12, letterSpacing: 1.3, fontWeight: "900", marginBottom: 6 },
   moduleRow: { gap: 7, paddingRight: 10 },
-  moduleChip: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.backgroundAlt },
+  moduleChip: { flexDirection:'row',alignItems:'center',gap:9,minHeight:42,paddingHorizontal: 10, paddingVertical: 9, borderRadius: 8, borderWidth: 1, borderColor: 'transparent', backgroundColor: colors.backgroundAlt },
   moduleChipActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  moduleChipLabel: { color: colors.textMuted, fontSize: 12, fontWeight: "700" },
+  moduleChipLabel: { color: colors.textMuted, fontSize: 13, fontWeight: "700",flexShrink:1 },
   moduleChipLabelActive: { color: colors.accent },
-  moduleBody: { marginTop: 12 },
+  moduleBody: { flex:1,minWidth:0,width:'100%',gap:8 },
   panel: { gap: 11, marginBottom: 12 },
   rowCard: { gap: 7, padding: 14, marginBottom: 10 },
   totalsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 12 },
