@@ -25,17 +25,18 @@ describe("deployed backend mappings", () => {
   it("maps event fields and categories", () => {
     expect(mapEvent({
       id: 1, name: "TTCL", description: null, venue: "Hall", city: "Indore",
-      starts_at: "2026-11-18T15:27:00Z", ends_at: null, season: "2026", status: "completed",
+      starts_at: "2026-11-18T15:27:00Z", ends_at: null, season: "2026", status: "completed", image_url: "/uploads/poster.jpg",
       day_min_fees: { "1": 500 },
       tournament_categories: [{
         id: 2, name: "Singles", format: "knockout", team_size: null,
         entry_fee: 300, day: 1, players_required: 1,
       }],
-    })).toMatchObject({
+    }, origin)).toMatchObject({
       title: "TTCL",
       start_date: "2026-11-18T15:27:00Z",
       season: "2026",
       registration_status: "completed",
+      image_url: `${origin}/uploads/poster.jpg`,
       event_categories: ["Singles"],
       categories: [{ id: 2, entry_fee: 300, players_required: 1 }],
       day_min_fees: { "1": 500 },

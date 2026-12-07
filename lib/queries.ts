@@ -12,7 +12,7 @@ export async function fetchPlayer() {
 export async function fetchTournaments(status?: EventStatus) {
   const params = new URLSearchParams({ limit: "200" });
   if (status) params.set("status", status);
-  return (await optionallyAuthedRequest<BackendEvent[]>(`/api/events?${params.toString()}`)).map(mapEvent);
+  return (await optionallyAuthedRequest<BackendEvent[]>(`/api/events?${params.toString()}`)).map(event => mapEvent(event, getApiBaseUrl()));
 }
 
 export function usePlayer(enabled = true) {

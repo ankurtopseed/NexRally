@@ -9,7 +9,7 @@ import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
 import { useTournaments } from "@/lib/queries";
 import { radius, ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
-import { formatDateLabel } from "@/lib/format";
+import { formatDateLabel, formatVenue } from "@/lib/format";
 import { EventStatus, Tournament } from "@/lib/types";
 
 const filters: { label: string; value?: EventStatus }[] = [
@@ -69,7 +69,7 @@ function TournamentItem({ item }: { item: Tournament }) {
           <View style={styles.status}><View style={styles.statusDot} /><Text style={styles.statusText}>{status}</Text></View>
           <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
           <View style={styles.meta}><CalendarDays size={13} color={colors.accent} /><Text style={styles.metaText}>{formatDateLabel(item.start_date)}</Text></View>
-          <View style={styles.meta}><MapPin size={13} color={colors.accent} /><Text style={styles.metaText} numberOfLines={2}>{(item.venue || item.location || "Venue to be announced").split(/\s*\(map:/i)[0]}</Text></View>
+          <View style={styles.meta}><MapPin size={13} color={colors.accent} /><Text style={styles.metaText} numberOfLines={2}>{formatVenue(item.venue,item.location)}</Text></View>
         </View>
       </Panel>
     </Pressable>

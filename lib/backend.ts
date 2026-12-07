@@ -38,6 +38,7 @@ export type BackendEvent = {
   ends_at: string | null;
   season: string;
   status: string;
+  image_url?: string | null;
   day_min_fees?: Record<string, number>;
   published_draws?: number[];
   tournament_categories: TournamentCategory[];
@@ -94,7 +95,7 @@ export function mapPlayer(user: CurrentUser, baseUrl: string): Player {
   };
 }
 
-export function mapEvent(event: BackendEvent): Tournament {
+export function mapEvent(event: BackendEvent, baseUrl = ""): Tournament {
   return {
     id: event.id,
     title: event.name,
@@ -105,6 +106,7 @@ export function mapEvent(event: BackendEvent): Tournament {
     end_date: event.ends_at,
     season: event.season,
     registration_status: event.status,
+    image_url: imageUrl(event.image_url, baseUrl),
     event_categories: event.tournament_categories.map((category) => category.name),
     categories: event.tournament_categories,
     day_min_fees: event.day_min_fees ?? {},

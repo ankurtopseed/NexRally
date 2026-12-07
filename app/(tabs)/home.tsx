@@ -1,87 +1,79 @@
 import { Redirect, router } from "expo-router";
 import { Image } from "expo-image";
-import { ArrowRight, CalendarDays, MapPin, Trophy, Users, Building2 } from "lucide-react-native";
+import { ArrowRight, CalendarDays, MapPin, Trophy, Users, Building2, Megaphone, Images } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useState } from "react";
 import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { AppHeader } from "@/components/AppHeader";
 import { Eyebrow, Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
 import { StateMessage } from "@/components/StateMessage";
-import { useLeagueStats, usePlayer, useRankings, useTournaments } from "@/lib/queries";
+import { useAnnouncements, useGallery, useLeagueStats, useTournaments } from "@/lib/queries";
 import { useAuth } from "@/lib/auth";
 import { radius, ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
-import { formatDateLabel } from "@/lib/format";
-import { Tournament } from "@/lib/types";
+import { formatDateLabel, formatVenue } from "@/lib/format";
+import { Announcement, GalleryItem, Tournament } from "@/lib/types";
 
 export default function HomeScreen() {
-  const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { width } = useWindowDimensions();
   const wide = width >= 768;
   const { status } = useAuth();
-  const playerQuery = usePlayer(status === "signedIn");
   const leagueStats = useLeagueStats();
-  const tournamentsQuery = useTournaments();
-  const rankingsQuery = useRankings();
+  const tournamentsQuery = useTournaments("upcoming");
+  const announcementsQuery = useAnnouncements();
+  const galleryQuery = useGallery();
   // Web equivalent: signed-in visitors on "/" are sent to their profile.
   if (status === "signedIn") return <Redirect href="/(tabs)/profile" />;
-  const player = playerQuery.data;
-  const displayName = player?.first_name ?? player?.name?.split(" ")[0];
-  const firstTournament = tournamentsQuery.data
+  const upcoming = tournamentsQuery.data
     ?.filter((item) => item.registration_status === "upcoming" && item.start_date && new Date(item.start_date).getTime() > Date.now())
-    .sort((a, b) => new Date(a.start_date!).getTime() - new Date(b.start_date!).getTime())[0];
-  const topRanked = rankingsQuery.data?.slice(0, 3) ?? [];
+    .sort((a, b) => new Date(a.start_date!).getTime() - new Date(b.start_date!).getTime()).slice(0, 3) ?? [];
+  const announcements = (announcementsQuery.data ?? []).filter(item => item.published).slice(0, 2);
+  const gallery = (galleryQuery.data ?? []).slice(0, 3);
 
   return (
     <Screen scroll contentStyle={styles.content}>
-      <AppHeader name={displayName} />
+      <AppHeader />
       <HeroCard onPress={() => router.push("/(tabs)/tournaments")} wide={wide} />
 
-      <View style={styles.sectionHeader}>
-        <View><Eyebrow>THE LEAGUE, SO FAR</Eyebrow><Text style={styles.sectionTitle}>At a glance</Text></View>
-      </View>
+      <SectionHeading eyebrow="THE LEAGUE, SO FAR" title="At a glance" />
       {leagueStats.isError ? <Panel><StateMessage title="League stats unavailable" detail={leagueStats.error.message} onRetry={() => void leagueStats.refetch()} /></Panel> :
         <View style={styles.statsGrid}>
           <Stat label="Events conducted" value={leagueStats.data?.events_conducted} Icon={CalendarDays} wide={wide} />
           <Stat label="Registered players" value={leagueStats.data?.registered_players} Icon={Users} wide={wide} />
           <Stat label="Organisations" value={leagueStats.data?.organisations} Icon={Building2} wide={wide} />
-          <Stat label="Tournaments completed" value={leagueStats.data?.tournaments_completed} Icon={Trophy} wide={wide} />
+          <Stat label="Completed tournaments" value={leagueStats.data?.tournaments_completed} Icon={Trophy} wide={wide} />
         </View>}
 
-      <View style={[styles.lowerGrid,wide && {flexDirection:'row'}]}><View style={styles.lowerColumn}>
-      <View style={styles.sectionHeader}>
-        <View><Eyebrow>ON THE CALENDAR</Eyebrow><Text style={styles.sectionTitle}>Upcoming tournaments</Text></View>
-        <Pressable onPress={() => router.push("/(tabs)/tournaments")} accessibilityRole="button">
-          <Text style={styles.seeAll}>SEE ALL <ArrowRight size={12} color={colors.accent} /></Text>
-        </Pressable>
-      </View>
+      <View style={styles.section}>
+      <SectionHeading eyebrow="ON THE CALENDAR" title="Upcoming tournaments" action="See all" onPress={() => router.push('/(tabs)/tournaments')} />
       {tournamentsQuery.isLoading ? <Panel><Text style={styles.muted}>Loading tournaments…</Text></Panel> :
         tournamentsQuery.isError ? <Panel><StateMessage title="Tournaments unavailable" detail={tournamentsQuery.error.message} onRetry={() => void tournamentsQuery.refetch()} /></Panel> :
-          firstTournament ? <TournamentCard item={firstTournament} onPress={() => router.push(`/tournament/${firstTournament.id}`)} /> :
+          upcoming.length ? <View style={[styles.featureGrid, wide && {flexDirection:'row'}]}>{upcoming.map(item => <TournamentCard key={item.id} item={item} onPress={() => router.push(`/tournament/${item.id}`)} />)}</View> :
             <Panel><Text style={styles.muted}>No upcoming tournaments right now. Check back soon.</Text></Panel>}
-
-      </View><View style={styles.lowerColumn}><View style={styles.sectionHeader}>
-        <View><Eyebrow>THE LEAGUE</Eyebrow><Text style={styles.sectionTitle}>Top players</Text></View>
-        <Pressable onPress={() => router.push("/(tabs)/rankings")} accessibilityRole="button">
-          <Text style={styles.seeAll}>RANKINGS <ArrowRight size={12} color={colors.accent} /></Text>
-        </Pressable>
       </View>
-      <Panel style={styles.leaderboard}>
-        {rankingsQuery.isLoading ? <Text style={styles.muted}>Loading rankings…</Text> :
-          rankingsQuery.isError ? <StateMessage title="Rankings unavailable" detail={rankingsQuery.error.message} onRetry={() => void rankingsQuery.refetch()} /> :
-            topRanked.length > 0 ? topRanked.map((entry, index) => (
-              <View key={`${entry.player_id ?? entry.rank}-${index}`} style={[styles.rankRow, index > 0 && styles.rowBorder]}>
-                <Text style={styles.rankNumber}>{String(entry.rank).padStart(2, "0")}</Text>
-                {entry.profile_photo_url ? <Image source={{uri:entry.profile_photo_url}} style={styles.avatar} contentFit="cover" /> : <View style={styles.avatar}><Text style={styles.avatarText}>{entry.player_name.split(' ').slice(0,2).map(s=>s[0]).join('').toUpperCase()}</Text></View>}
-                <Text numberOfLines={1} style={styles.rankName}>{entry.player_name}</Text>
-                <Text style={styles.points}>{entry.points.toLocaleString()} <Text style={styles.pointsUnit}>PTS</Text></Text>
-              </View>
-            )) : <Text style={styles.muted}>Rankings will appear here once results are published.</Text>}
-      </Panel>
-      </View></View>
+
+      <View style={styles.section}>
+        <SectionHeading eyebrow="FROM THE LEAGUE" title="Latest announcements" action="See all" onPress={() => router.push('/(tabs)/announcements')} />
+        {announcementsQuery.isLoading ? <Panel><Text style={styles.muted}>Loading league news…</Text></Panel> : announcementsQuery.isError ? <Panel><StateMessage title="News unavailable" onRetry={() => void announcementsQuery.refetch()} /></Panel> : announcements.length ?
+          <View style={[styles.featureGrid,wide && {flexDirection:'row'}]}>{announcements.map(item => <AnnouncementCard key={item.id} item={item} />)}</View> :
+          <Panel style={styles.emptyPanel}><Megaphone size={21} color={styles.seeAll.color} /><Text style={styles.muted}>New announcements will appear here.</Text></Panel>}
+      </View>
+      <View style={styles.section}>
+        <SectionHeading eyebrow="BEYOND THE SCORE" title="League highlights" action="Gallery" onPress={() => router.push('/(tabs)/gallery')} />
+        {galleryQuery.isLoading ? <Panel><Text style={styles.muted}>Loading highlights…</Text></Panel> : galleryQuery.isError ? <Panel><StateMessage title="Highlights unavailable" onRetry={() => void galleryQuery.refetch()} /></Panel> : gallery.length ?
+          <View style={styles.galleryGrid}>{gallery.map(item => <HighlightCard key={item.id} item={item} />)}</View> :
+          <Panel style={styles.emptyPanel}><Images size={21} color={styles.seeAll.color} /><Text style={styles.muted}>Tournament photographs and highlights will appear here.</Text></Panel>}
+      </View>
     </Screen>
   );
+}
+
+function SectionHeading({eyebrow,title,action,onPress}:{eyebrow:string;title:string;action?:string;onPress?:()=>void}) {
+  const styles=useThemedStyles(createStyles);
+  const {colors}=useTheme();
+  return <View style={styles.sectionHeader}><View style={styles.sectionHeadingText}><Eyebrow>{eyebrow}</Eyebrow><Text style={styles.sectionTitle}>{title}</Text></View>{action && onPress && <Pressable accessibilityRole="button" onPress={onPress} style={styles.sectionAction}><Text style={styles.seeAll}>{action}</Text><ArrowRight size={14} color={colors.accent}/></Pressable>}</View>;
 }
 
 function HeroCard({ onPress, wide }: { onPress: () => void; wide:boolean }) {
@@ -111,8 +103,7 @@ function Stat({ label, value, Icon,wide }: { label: string; value?: string | num
   const styles = useThemedStyles(createStyles);
   return (
     <Panel style={[styles.stat, {flexBasis:wide ? '23%' : '46%'}]}>
-      <View style={styles.statIcon}><Icon size={23} color={colors.accent} /></View>
-      <Text style={styles.statValue}>{value ?? "—"}</Text>
+      <View style={styles.statTop}><Text style={styles.statValue}>{value ?? "—"}</Text><View style={styles.statIcon}><Icon size={18} color={colors.accent} /></View></View>
       <Text style={styles.statLabel}>{label}</Text>
     </Panel>
   );
@@ -121,28 +112,46 @@ function Stat({ label, value, Icon,wide }: { label: string; value?: string | num
 function TournamentCard({ item, onPress }: { item: Tournament; onPress: () => void }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const [failed,setFailed]=useState(false);
   return (
-    <Pressable onPress={onPress} accessibilityRole="button">
-      <Panel style={styles.tournamentCard}>
-        {item.image_url ? (
-          <Image source={{ uri: item.image_url }} style={styles.tournamentImage} contentFit="cover" />
-        ) : (
-          <View style={styles.tournamentImageFallback}><Trophy size={23} color={colors.accent} /></View>
-        )}
-        <View style={styles.tournamentInfo}>
-          <Text style={styles.tournamentTitle} numberOfLines={2}>{item.title}</Text>
-          <View style={styles.meta}><MapPin size={14} color={colors.accent} /><Text style={styles.metaText} numberOfLines={2}>{(item.venue || item.location || "Venue to be announced").split(/\s*\(map:/i)[0]}</Text></View>
-          <View style={styles.meta}><CalendarDays size={12} color={colors.accent} /><Text style={styles.metaText}>{formatDateLabel(item.start_date)}</Text></View>
+    <Pressable onPress={onPress} accessibilityRole="button" style={styles.featureCard}>
+      <View style={styles.tournamentCard}>
+        <View style={styles.poster}>
+          <Image source={item.image_url && !failed ? {uri:item.image_url} : require('../../assets/images/home-hero-table-tennis.webp')} style={StyleSheet.absoluteFill} contentFit="cover" onError={()=>setFailed(true)} />
+          <LinearGradient colors={['#07132222','#071322CC']} style={StyleSheet.absoluteFill}/>
+          <View style={styles.posterTop}><View style={styles.posterBadge}><View style={styles.statusDot}/><Text style={styles.posterBadgeText}>UPCOMING</Text></View><Text style={styles.posterBrand}>TTCL</Text></View>
+          {!item.image_url || failed ? <Text style={styles.posterTitle} numberOfLines={2}>{item.title}</Text> : null}
         </View>
-        <ArrowRight size={18} color={colors.accent} />
-      </Panel>
+        <View style={styles.tournamentInfo}>
+          {item.image_url && !failed ? <Text style={styles.tournamentTitle} numberOfLines={2}>{item.title}</Text> : null}
+          <View style={styles.meta}><MapPin size={14} color={colors.accent} /><Text style={styles.metaText} numberOfLines={2}>{formatVenue(item.venue,item.location)}</Text></View>
+          <View style={styles.meta}><CalendarDays size={12} color={colors.accent} /><Text style={styles.metaText}>{formatDateLabel(item.start_date)}</Text></View>
+          <View style={styles.cardFooter}><Text style={styles.seeAll}>View tournament</Text><ArrowRight size={16} color={colors.accent}/></View>
+        </View>
+      </View>
     </Pressable>
   );
 }
 
+function AnnouncementCard({item}:{item:Announcement}) {
+  const styles=useThemedStyles(createStyles);const {colors}=useTheme();const [failed,setFailed]=useState(false);
+  return <Pressable style={styles.featureCard} accessibilityRole="button" onPress={()=>router.push('/(tabs)/announcements')}><Panel style={styles.newsCard}>
+    <View style={styles.newsImage}>{item.flyer_url && !failed ? <Image source={{uri:item.flyer_url}} style={StyleSheet.absoluteFill} contentFit="cover" onError={()=>setFailed(true)} /> : <Megaphone size={25} color={colors.accent}/>}</View>
+    <View style={styles.newsCopy}><Text style={styles.tournamentTitle} numberOfLines={2}>{item.title}</Text><Text style={styles.metaText}>{formatDateLabel(item.event_date)}</Text>{item.description && <Text numberOfLines={2} style={styles.muted}>{item.description}</Text>}</View><ArrowRight size={17} color={colors.accent}/>
+  </Panel></Pressable>;
+}
+
+function HighlightCard({item}:{item:GalleryItem}) {
+  const styles=useThemedStyles(createStyles);const {colors}=useTheme();const [failed,setFailed]=useState(false);
+  return <Pressable accessibilityRole="button" accessibilityLabel={`View ${item.title ?? 'league highlight'} in gallery`} style={styles.highlight} onPress={()=>router.push('/(tabs)/gallery')}>
+    {!failed ? <Image source={{uri:item.image_url}} style={StyleSheet.absoluteFill} contentFit="cover" onError={()=>setFailed(true)}/> : <Images color={colors.accent} size={26}/>}
+    <View style={styles.highlightCaption}><Text numberOfLines={2} style={styles.highlightText}>{item.title || 'TTCL highlights'}</Text></View>
+  </Pressable>;
+}
+
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { paddingTop: 12, paddingBottom: 35 },
-  heroWrap: { borderRadius: radius.large, overflow: "hidden", marginBottom: 27 },
+  heroWrap: { borderRadius: radius.large, overflow: "hidden", marginBottom: 20 },
   hero: { minHeight: 340, borderRadius: radius.large, borderWidth: 1, borderColor: "#286078", padding: 20, justifyContent: "center" },
   heroContent: { zIndex: 2, maxWidth: "94%" },
   // The hero keeps its dark gradient in both themes, so its text stays light.
@@ -156,29 +165,39 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   heroButtonText:{color:'#FFFFFF',fontSize:14,fontWeight:'700'},
   heroSecondary:{minHeight:44,alignSelf:'flex-start',backgroundColor:'#07121E40',borderColor:'#577487',borderWidth:1,borderRadius:8,paddingHorizontal:16,flexDirection:'row',alignItems:'center',gap:8},
   heroSecondaryText:{color:'#FFFFFF',fontSize:14,fontWeight:'700'},
-  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 13, marginTop: 2 },
-  sectionTitle: { color: colors.text, fontSize: 23, fontWeight: "800", marginTop: 5 },
-  seeAll: { color: colors.accent, fontSize: 12, fontWeight: "800", letterSpacing: 0.3, flexDirection: "row", alignItems: "center" },
-  statsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 25 },
-  stat: { flexGrow:1, minWidth:0, minHeight: 126, padding: 15, justifyContent: "space-between" },
-  statIcon:{width:40,height:40,borderRadius:12,backgroundColor:colors.accentSoft,alignItems:'center',justifyContent:'center'},
-  statValue: { color: colors.text, fontSize: 25, fontWeight: "900", marginTop: 8 },
-  statLabel: { color: colors.textMuted, fontSize: 13, fontWeight: "600", marginTop:4 },
-  muted: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
-  tournamentCard: { flexDirection: "row", alignItems: "center", gap: 13, padding: 13, marginBottom: 25 },
-  tournamentImage: { width: 58, height: 64, borderRadius: 14, backgroundColor: colors.backgroundAlt },
-  tournamentImageFallback: { width: 58, height: 64, borderRadius: 14, backgroundColor: colors.accentFaint, alignItems: "center", justifyContent: "center" },
-  tournamentInfo: { flex: 1, gap: 6 },
-  tournamentTitle: { color: colors.text, fontSize: 17, fontWeight: "800" },
-  meta: { flexDirection: "row", alignItems: "center", gap: 6 },
+  section: { marginTop: 20 },
+  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", gap:8, marginBottom: 12 },
+  sectionHeadingText:{flex:1,minWidth:0},
+  sectionTitle: { color: colors.text, fontSize: 21, fontWeight: "800", marginTop: 4, letterSpacing:-0.3 },
+  sectionAction:{minHeight:44,alignItems:'center',flexDirection:'row',gap:5},
+  seeAll: { color: colors.accent, fontSize: 12, fontWeight: "800" },
+  statsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  stat: { flexGrow:1, minWidth:0, minHeight: 84, padding: 11, justifyContent: "space-between", borderRadius:14 },
+  statTop:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:4},
+  statIcon:{width:32,height:32,borderRadius:9,backgroundColor:colors.accentSoft,alignItems:'center',justifyContent:'center'},
+  statValue: { color: colors.text, fontSize: 25, fontWeight: "800" },
+  statLabel: { color: colors.textMuted, fontSize: 12, fontWeight: "600", marginTop:5 },
+  muted: { color: colors.textMuted, fontSize: 13, lineHeight: 19, flexShrink:1 },
+  featureGrid:{gap:12},featureCard:{flex:1,minWidth:0},
+  tournamentCard: { overflow:'hidden',borderRadius:18,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border },
+  poster:{minHeight:140,padding:14,justifyContent:'space-between',backgroundColor:'#10243A',overflow:'hidden'},
+  posterTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
+  posterBrand:{fontSize:15,fontWeight:'900',color:'#FFFFFF',letterSpacing:1.1},
+  posterBadge:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#081422DD',borderRadius:7,paddingHorizontal:9,paddingVertical:6},
+  statusDot:{width:7,height:7,borderRadius:4,backgroundColor:'#46D8B2'},
+  posterBadgeText:{fontSize:10,color:'#C5F9E9',fontWeight:'800',letterSpacing:0.7},
+  posterTitle:{fontSize:23,fontWeight:'800',color:'#FFFFFF',lineHeight:28,marginTop:18},
+  tournamentInfo: { padding:14, gap: 8 },
+  tournamentTitle: { color: colors.text, fontSize: 16, fontWeight: "800",lineHeight:21 },
+  meta: { flexDirection: "row", alignItems: "center", gap: 7 },
   metaText: { color: colors.textMuted, fontSize: 13, flexShrink: 1 },
-  lowerGrid:{gap:20},lowerColumn:{flex:1,minWidth:0},
-  leaderboard: { paddingVertical: 5 },
-  rankRow: { minHeight: 68, flexDirection: "row", alignItems: "center", gap: 10 },
-  avatar:{width:42,height:42,borderRadius:21,backgroundColor:colors.accentSoft,alignItems:'center',justifyContent:'center'},avatarText:{color:colors.accent,fontSize:14,fontWeight:'800'},
-  rowBorder: { borderTopWidth: 1, borderTopColor: colors.border },
-  rankNumber: { color: colors.accent, fontSize: 12, fontWeight: "900", width: 23 },
-  rankName: { flex: 1, color: colors.text, fontSize: 15, fontWeight: "700" },
-  points: { color: colors.text, fontSize: 15, fontWeight: "800" },
-  pointsUnit: { color: colors.textMuted, fontSize: 10 },
+  cardFooter:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderTopWidth:1,borderColor:colors.border,paddingTop:10,marginTop:3,minHeight:36},
+  emptyPanel:{flexDirection:'row',alignItems:'center',gap:12,padding:14},
+  newsCard:{flexDirection:'row',alignItems:'center',gap:12,padding:12,flex:1},
+  newsImage:{width:68,height:80,borderRadius:10,overflow:'hidden',backgroundColor:colors.accentFaint,alignItems:'center',justifyContent:'center'},
+  newsCopy:{flex:1,minWidth:0,gap:4},
+  galleryGrid:{flexDirection:'row',gap:8},
+  highlight:{flex:1,minWidth:0,height:125,borderRadius:12,backgroundColor:colors.surface,overflow:'hidden',alignItems:'center',justifyContent:'center'},
+  highlightCaption:{position:'absolute',bottom:0,left:0,right:0,backgroundColor:'#071322CC',padding:8},
+  highlightText:{color:'#FFFFFF',fontSize:11,fontWeight:'700'},
 });

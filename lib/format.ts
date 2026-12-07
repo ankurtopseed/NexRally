@@ -6,6 +6,16 @@ export function formatDateLabel(date?: string | null): string {
     : parsed.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }).toUpperCase();
 }
 
+/** Venue metadata sometimes includes a trailing [map: lat,lng] or (map: lat,lng). */
+export function formatVenue(venue?: string | null, city?: string | null): string {
+  const name = venue?.replace(/\s*[\[(]\s*map\s*:[\s\S]*$/i, "").trim();
+  return name || city?.trim() || "Venue to be announced";
+}
+
+export function initials(name?: string | null): string {
+  return name?.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join("") || "?";
+}
+
 export function normalizeList<T>(
   response: T[] | { items?: T[]; results?: T[] } | null | undefined,
 ): T[] {

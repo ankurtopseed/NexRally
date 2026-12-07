@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
-import { Image } from "expo-image";
+import { ResilientImage } from "@/components/ResilientImage";
 import { Camera, LogOut, Pencil, Save, UserRound } from "lucide-react-native";
 import QRCode from "react-native-qrcode-svg";
 import { router } from "expo-router";
@@ -221,9 +221,7 @@ export default function ProfileScreen() {
             <>
               <Panel style={styles.profileCard}>
                 <View style={styles.avatarWrap}>
-                  {photo || player.profile_photo_url ? (
-                    <Image source={{ uri: photo || player.profile_photo_url! }} style={styles.avatar} contentFit="cover" />
-                  ) : <View style={styles.avatarFallback}><UserRound size={30} color={colors.accent} /></View>}
+                  <ResilientImage uri={photo || player.profile_photo_url} style={styles.avatar} contentFit="cover" fallback={<View style={styles.avatarFallback}><UserRound size={30} color={colors.accent} /></View>} />
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Change profile photo"

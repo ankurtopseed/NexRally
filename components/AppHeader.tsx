@@ -1,6 +1,6 @@
 import { Href, router, usePathname } from "expo-router";
 import { Menu, UserRound, X } from "lucide-react-native";
-import { Image } from "expo-image";
+import { ResilientImage } from "@/components/ResilientImage";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Brand } from "@/components/Brand";
@@ -44,7 +44,7 @@ export function AppHeader({ name }: { name?: string }) {
           <Menu size={24} color={colors.text} />
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Profile" style={styles.avatar} onPress={() => router.push("/(tabs)/profile")}>
-          {player?.profile_photo_url ? <Image source={{uri:player.profile_photo_url}} style={styles.photo} contentFit="cover" /> : displayName ? <Text style={styles.initial}>{initial}</Text> : <UserRound size={18} color={colors.accent} />}
+          <ResilientImage uri={player?.profile_photo_url} style={styles.photo} contentFit="cover" fallback={displayName ? <Text style={styles.initial}>{initial}</Text> : <UserRound size={18} color={colors.accent} />} />
         </Pressable>
       </View>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
