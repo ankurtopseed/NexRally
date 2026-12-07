@@ -1,4 +1,5 @@
-import { Image } from "expo-image";
+import { ResilientImage } from "@/components/ResilientImage";
+import { initials } from "@/lib/format";
 import { Medal } from "lucide-react-native";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, Pressable, View } from "react-native";
@@ -66,11 +67,7 @@ export default function RankingsScreen() {
               {query.data.map((entry, index) => (
                 <View key={`${entry.player_id ?? entry.rank}-${index}`} style={[styles.row, index > 0 && styles.rowBorder]}>
                   <Text style={[styles.rank, entry.rank <= 3 && styles.topRank]}>{String(entry.rank).padStart(2, "0")}</Text>
-                  {entry.profile_photo_url ? (
-                    <Image source={{ uri: entry.profile_photo_url }} style={styles.avatar} contentFit="cover" />
-                  ) : (
-                    <View style={styles.avatarFallback}><Text style={styles.avatarText}>{entry.player_name.trim().charAt(0).toUpperCase()}</Text></View>
-                  )}
+                  <ResilientImage uri={entry.profile_photo_url} style={styles.avatar} contentFit="cover" fallback={<View style={styles.avatarFallback}><Text style={styles.avatarText}>{initials(entry.player_name)}</Text></View>} />
                   <Text numberOfLines={1} style={styles.player}>{entry.player_name}</Text>
                   {entry.rank <= 3 ? <Medal size={15} color={entry.rank === 1 ? "#D5B768" : "#95A9B6"} /> : null}
                   <Text style={styles.points}>{entry.points.toLocaleString()}</Text>

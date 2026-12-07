@@ -28,8 +28,8 @@ export function Screen({ children, scroll = false, contentStyle }: Props) {
       ) : (
         <View style={[styles.content, contentStyle, responsive]}>{children}</View>
       )}
-      <Pressable accessibilityRole="button" accessibilityLabel={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onPress={toggleTheme} style={[styles.themeToggle, {bottom:Math.max(14,insets.bottom)}]}>
-        <Sun size={20} color={scheme === 'light' ? colors.warning : colors.textMuted} /><Moon size={20} color={scheme === 'dark' ? colors.accent : colors.textMuted} />
+      <Pressable accessibilityRole="button" accessibilityLabel={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onPress={toggleTheme} style={[styles.themeToggle, {bottom:Math.max(12,insets.bottom)}]}>
+        <Sun size={16} color={scheme === 'light' ? colors.warning : colors.textMuted} /><Moon size={16} color={scheme === 'dark' ? colors.accent : colors.textMuted} />
       </Pressable>
     </SafeAreaView>
   );
@@ -38,6 +38,6 @@ export function Screen({ children, scroll = false, contentStyle }: Props) {
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, width: '100%', maxWidth: 1240, alignSelf: 'center', paddingHorizontal: 22, paddingBottom: 28 },
-  scrollClearance:{paddingBottom:85},
-  themeToggle:{position:'absolute',right:14,bottom:14,flexDirection:'row',gap:12,alignItems:'center',justifyContent:'center',padding:12,borderRadius:28,borderWidth:1,borderColor:colors.border,backgroundColor:colors.backgroundAlt,elevation:4},
+  scrollClearance:{paddingBottom:65},
+  themeToggle:{position:'absolute',right:14,bottom:12,flexDirection:'row',gap:8,alignItems:'center',justifyContent:'center',minHeight:44,paddingHorizontal:10,borderRadius:22,borderWidth:1,borderColor:colors.border,backgroundColor:colors.backgroundAlt,elevation:4},
 });

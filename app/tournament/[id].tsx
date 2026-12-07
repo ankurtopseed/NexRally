@@ -12,6 +12,7 @@ import { fetchTournaments, useEventMatches } from "@/lib/queries";
 import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 import { goBackOrReplace } from "@/lib/navigation";
 import { useAuth } from "@/lib/auth";
+import { formatVenue } from "@/lib/format";
 
 function dateLabel(date?: string | null) {
   if (!date) return "To be announced";
@@ -45,7 +46,7 @@ export default function TournamentDetailsScreen() {
               <PageHeading title={item.title} subtitle={item.description || "Tournament information from the TTCL league service."} />
               <Panel style={styles.details}>
                 <Info icon={<CalendarDays size={16} color={colors.accent} />} label="EVENT DATES" value={`${dateLabel(item.start_date)}${item.end_date ? ` – ${dateLabel(item.end_date)}` : ""}`} />
-                <Info icon={<MapPin size={16} color={colors.accent} />} label="VENUE" value={item.venue || item.location || "To be announced"} />
+                <Info icon={<MapPin size={16} color={colors.accent} />} label="VENUE" value={formatVenue(item.venue,item.location)} />
                 <Info icon={<CalendarDays size={16} color={colors.accent} />} label="EVENT STATUS" value={item.registration_status?.replaceAll("_", " ").toUpperCase() || "UNAVAILABLE"} last />
               </Panel>
               {item.categories?.length ? (

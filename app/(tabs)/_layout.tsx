@@ -39,8 +39,8 @@ export default function TabLayout() {
                     const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
                     if (!selected && !event.defaultPrevented) navigateToTab(route.key);
                   }}
-                  style={[styles.item, selected && styles.selected]}>
-                  <Icon size={22} color={selected ? colors.accent : colors.textMuted} />
+                  style={styles.item}>
+                  <View style={[styles.iconPill, selected && styles.selected]}><Icon size={21} strokeWidth={selected ? 2.4 : 1.8} color={selected ? colors.accent : colors.textMuted} /></View>
                   <Text style={[styles.label, selected && styles.selectedLabel]}>{label}</Text>
                 </Pressable>
               );
@@ -67,10 +67,11 @@ export default function TabLayout() {
 }
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  bar: { backgroundColor: colors.backgroundAlt, borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 8 },
+  bar: { backgroundColor: colors.backgroundAlt, borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 5 },
   items: { width:'100%', maxWidth:720, alignSelf:'center', flexDirection:'row', paddingHorizontal: 10, gap: 5, alignItems: "center" },
-  item: { flex:1, minHeight:58, alignItems:'center',justifyContent:'center',gap:4, paddingHorizontal: 4, paddingVertical: 7, borderRadius: 10 },
-  selected: { backgroundColor: colors.surfaceRaised },
+  item: { flex:1, minHeight:52, alignItems:'center',justifyContent:'center',gap:3, paddingHorizontal: 3, paddingVertical: 3 },
+  iconPill:{minWidth:48,height:30,borderRadius:16,alignItems:'center',justifyContent:'center'},
+  selected: { backgroundColor: colors.accentSoft },
   label: { color: colors.textMuted, fontSize: 12, fontWeight: "600", textAlign:'center' },
   selectedLabel: { color: colors.accent },
 });

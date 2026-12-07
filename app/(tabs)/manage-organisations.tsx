@@ -45,7 +45,7 @@ export default function ManageOrganisationsScreen() {
   const selected = organisations.find((organisation) => organisation.id === selectedId) ?? organisations[0] ?? null;
   const eventsQuery = useQuery({
     queryKey: ["managed-organisation-events", selected?.id],
-    queryFn: async () => (await authedRequest<BackendEvent[]>(`/api/organisations/${selected!.id}/events`)).map(mapEvent),
+    queryFn: async () => (await authedRequest<BackendEvent[]>(`/api/organisations/${selected!.id}/events`)).map(event => mapEvent(event, getApiBaseUrl())),
     enabled: isOrganisationAdmin && selected !== null,
   });
   const [details, setDetails] = useState<{ id: number; name: string; city: string; state: string } | null>(null);
