@@ -1,4 +1,4 @@
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, type ComponentRef, type Ref } from "react";
 import { Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle, useWindowDimensions } from "react-native";
 import { Moon, Sun } from "lucide-react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,9 +7,10 @@ import { ThemeColors, useTheme, useThemedStyles } from "@/lib/theme";
 type Props = PropsWithChildren<{
   scroll?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
 }>;
 
-export function Screen({ children, scroll = false, contentStyle }: Props) {
+export function Screen({ children, scroll = false, contentStyle, scrollRef }: Props) {
   const styles = useThemedStyles(createStyles);
   const { colors, scheme, toggleTheme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -19,6 +20,7 @@ export function Screen({ children, scroll = false, contentStyle }: Props) {
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       {scroll ? (
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={[styles.content, contentStyle, responsive, styles.scrollClearance]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"

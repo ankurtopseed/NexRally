@@ -1,4 +1,4 @@
-import { GalleryItem, Player, Ranking, Tournament, TournamentCategory } from "./types";
+import { GalleryAlbum, GalleryItem, GalleryMedia, Player, Ranking, Tournament, TournamentCategory } from "./types";
 
 type BackendProfile = {
   first_name: string;
@@ -67,7 +67,9 @@ export type BackendRanking = {
   ranking_points: number;
 };
 export type BackendPhotoGroup = {
+  event_id?: number;
   event_name: string;
+  season?: string;
   photos: { id: number; url: string; media_type: string }[];
 };
 
@@ -128,4 +130,17 @@ export function mapPhotos(groups: BackendPhotoGroup[], baseUrl: string): Gallery
   return groups.flatMap((group) => group.photos
     .filter((photo) => photo.media_type === "image")
     .map((photo) => ({ id: photo.id, image_url: imageUrl(photo.url, baseUrl)!, title: group.event_name })));
+}
+
+/** Preserve tournament identity and videos; the homepage remains photo-only. */
+export function mapGalleryAlbums(groups: BackendPhotoGroup[], baseUrl: string): GalleryAlbum[] {
+  return groups.map((group, index) => {
+    const key = group.event_id != null ? `event:${group.event_id}` : `album:${group.event_name}:${index}`;
+    const items: GalleryMedia[] = group.photos.flatMap(photo => {
+      const url = imageUrl(photo.url, baseUrl);
+      if (!url || (photo.media_type !== "image" && photo.media_type !== "video")) return [];
+      return [{id:photo.id,key:`${key}:${photo.id}`,albumKey:key,title:group.event_name,url,kind:photo.media_type}];
+    });
+    return {key,title:group.event_name,season:group.season,items};
+  }).filter(album => album.items.length > 0);
 }
