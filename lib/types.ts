@@ -82,6 +82,22 @@ export type GalleryItem = {
   caption?: string | null;
 };
 
+export type GalleryMedia = {
+  id: string | number;
+  key: string;
+  albumKey: string;
+  title: string;
+  url: string;
+  kind: "image" | "video";
+};
+
+export type GalleryAlbum = {
+  key: string;
+  title: string;
+  season?: string;
+  items: GalleryMedia[];
+};
+
 export type PlayerStats = {
   tournaments_played?: number;
   matches_won?: number;

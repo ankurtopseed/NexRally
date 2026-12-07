@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest, authedRequest, getApiBaseUrl, optionallyAuthedRequest } from "@/lib/api";
-import { BackendEvent, BackendMatch, BackendPhotoGroup, BackendRanking, CurrentUser, imageUrl, mapEvent, mapPhotos, mapPlayer, mapRanking } from "@/lib/backend";
-import { Announcement, EventStatus, LeagueStats, OrganisationOption, OrganisationPackageOrder, SiteSettings } from "@/lib/types";
+import { BackendEvent, BackendMatch, BackendPhotoGroup, BackendRanking, CurrentUser, imageUrl, mapEvent, mapGalleryAlbums, mapPlayer, mapRanking } from "@/lib/backend";
+import { Announcement, EventStatus, GalleryAlbum, LeagueStats, OrganisationOption, OrganisationPackageOrder, SiteSettings } from "@/lib/types";
 import { parseMyRegistrations, parseMyTickets, parsePendingPayment } from "@/lib/registration";
 import { publishedDrawSchema } from "@/lib/draws";
 
@@ -143,11 +143,18 @@ export function useRankingCategories() {
   });
 }
 
+const albumQuery = {
+  queryKey: ["gallery-albums"],
+  queryFn: async () => mapGalleryAlbums(await optionallyAuthedRequest<BackendPhotoGroup[]>("/api/public/photos"), getApiBaseUrl()),
+};
+const homeGalleryPhotos = (albums: GalleryAlbum[]) => albums.flatMap(album => album.items.filter(item => item.kind === "image").map(item => ({id:item.id,image_url:item.url,title:item.title})));
+
 export function useGallery() {
-  return useQuery({
-    queryKey: ["gallery"],
-    queryFn: async () => mapPhotos(await optionallyAuthedRequest<BackendPhotoGroup[]>("/api/public/photos"), getApiBaseUrl()),
-  });
+  return useQuery({ ...albumQuery, select: homeGalleryPhotos });
+}
+
+export function useGalleryAlbums() {
+  return useQuery(albumQuery);
 }
 
 export function useLeagueStats() {
