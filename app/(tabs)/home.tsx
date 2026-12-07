@@ -4,7 +4,6 @@ import { ArrowRight, CalendarDays, MapPin, Trophy, Users, Building2 } from "luci
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
-import { ActionButton } from "@/components/ActionButton";
 import { AppHeader } from "@/components/AppHeader";
 import { Eyebrow, Panel } from "@/components/Panel";
 import { Screen } from "@/components/Screen";
@@ -90,14 +89,17 @@ function HeroCard({ onPress, wide }: { onPress: () => void; wide:boolean }) {
   const reduceMotion = useReducedMotion();
   return (
     <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(420)} style={styles.heroWrap}>
-      <Image source={require('../../assets/images/welcome-background.png')} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right center" />
-      <LinearGradient colors={["#061423F5", "#071827C9", wide ? "#07182720" : "#0718279E"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.hero,wide && {minHeight:370,padding:36}]}>
+      <Image source={require('../../assets/images/home-hero-table-tennis.webp')} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={wide ? 'center' : 'right center'} />
+      <LinearGradient colors={wide ? ["#07121EF5", "#07121EE0", "#07121E7A", "#07121E33"] : ["#07121EEF", "#07121E9C", "#07121E66"]} locations={wide ? [0,0.3,0.62,1] : [0,0.6,1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.hero,wide && {minHeight:420,padding:36}]}>
         <View style={styles.heroContent}>
           <Text style={styles.heroEyebrow}>INDIA'S CORPORATE TABLE TENNIS LEAGUE</Text>
-          <Text style={[styles.heroTitle,wide && {fontSize:54,lineHeight:60}]}>Beyond the Boardroom.{'\n'}<Text style={{color:'#56D7FF'}}>Battle at the Table.</Text></Text>
-          <Text style={styles.heroCopy}>Connect · Compete · Conquer</Text>
-          <ActionButton title="Explore events" onPress={onPress} style={styles.heroButton} />
-          <Pressable accessibilityRole="button" onPress={()=>router.push('/(tabs)/gallery')} style={styles.heroSecondary}><Text style={styles.heroSecondaryText}>Watch highlights</Text><ArrowRight size={16} color="#FFFFFF" /></Pressable>
+          <Text style={[styles.heroBrand,wide && {fontSize:82,lineHeight:90}]}>TTCL</Text>
+          <Text style={[styles.heroTitle,wide && {fontSize:50,lineHeight:55}]}>Beyond the Boardroom.{'\n'}<Text style={{color:'#F15C38'}}>Battle at the Table.</Text></Text>
+          <Text style={styles.heroCopy}>Connect <Text style={styles.heroAccent}> | </Text> Compete <Text style={styles.heroAccent}> | </Text> Conquer</Text>
+          <View style={styles.heroActions}>
+            <Pressable accessibilityRole="button" onPress={onPress} style={({pressed})=>[styles.heroButton,pressed && {opacity:0.8}]}><Text style={styles.heroButtonText}>Explore Events</Text><ArrowRight size={16} color="#FFFFFF" /></Pressable>
+            <Pressable accessibilityRole="button" onPress={()=>router.push('/(tabs)/gallery')} style={({pressed})=>[styles.heroSecondary,pressed && {opacity:0.8}]}><Text style={styles.heroSecondaryText}>Watch Highlights</Text><ArrowRight size={16} color="#FFFFFF" /></Pressable>
+          </View>
         </View>
       </LinearGradient>
     </Animated.View>
@@ -144,11 +146,15 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   hero: { minHeight: 340, borderRadius: radius.large, borderWidth: 1, borderColor: "#286078", padding: 20, justifyContent: "center" },
   heroContent: { zIndex: 2, maxWidth: "94%" },
   // The hero keeps its dark gradient in both themes, so its text stays light.
-  heroEyebrow: { color: "#56D7FF", fontSize: 12, fontWeight: "800", letterSpacing: 1.1, textTransform: "uppercase" },
-  heroTitle: { color: "#FFFFFF", fontSize: 32, lineHeight: 37, fontWeight: "900", marginTop: 14 },
+  heroEyebrow: { color: "#D2E5F3", fontSize: 10, fontWeight: "700", letterSpacing: 1.1, textTransform: "uppercase" },
+  heroBrand: {color:'#FFFFFF',fontSize:52,lineHeight:60,fontWeight:'700',marginTop:12},
+  heroTitle: { color: "#FFFFFF", fontSize: 31, lineHeight: 35, fontWeight: "700", marginTop: 8 },
   heroCopy: { color: "#D2E5F3", fontSize: 15, marginTop: 12, marginBottom: 20 },
-  heroButton: { minHeight: 48, alignSelf: "flex-start", paddingHorizontal: 18 },
-  heroSecondary:{minHeight:46,alignSelf:'flex-start',marginTop:10,backgroundColor:'#142B3B',borderColor:'#577487',borderWidth:1,borderRadius:14,paddingHorizontal:18,flexDirection:'row',alignItems:'center',gap:12},
+  heroAccent:{color:'#F15C38'},
+  heroActions:{flexDirection:'row',flexWrap:'wrap',gap:10,alignItems:'center'},
+  heroButton: { minHeight: 44, alignSelf: "flex-start", paddingHorizontal: 16, borderRadius:8, backgroundColor:'#F15C38',flexDirection:'row',alignItems:'center',gap:8 },
+  heroButtonText:{color:'#FFFFFF',fontSize:14,fontWeight:'700'},
+  heroSecondary:{minHeight:44,alignSelf:'flex-start',backgroundColor:'#07121E40',borderColor:'#577487',borderWidth:1,borderRadius:8,paddingHorizontal:16,flexDirection:'row',alignItems:'center',gap:8},
   heroSecondaryText:{color:'#FFFFFF',fontSize:14,fontWeight:'700'},
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 13, marginTop: 2 },
   sectionTitle: { color: colors.text, fontSize: 23, fontWeight: "800", marginTop: 5 },
